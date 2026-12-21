@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **On a Mac the voice is recorded in a small Chrome window of its own.** macOS then asks about the microphone for
+  Google Chrome, which it can do from any agent app; before, the request could hang with nothing to allow.
 - **Recording works when the agent's commands run somewhere else than the browser**, as in ordinary Claude desktop
   sessions. A new recorder connection starts the collector next to the browser; `record-journey` uses its
   `recording_start` and `recording_stop` tools instead of commands.

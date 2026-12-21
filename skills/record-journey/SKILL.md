@@ -17,7 +17,9 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
 - **A Playwright MCP with `browser_run_code`**, running with a visible window (not `--headless`), because the person
   uses that window. It comes with the plugin; if it is missing, follow `start` ("Setting up, when it is needed"), or
   the user records with the Chrome extension instead. Other ways to drive Chrome are not supported yet.
-- **The recorder connection** (`recording_start`, `recording_stop`, `recording_status`). It comes with the plugin.
+- **The recorder connection** (`recording_start`, `recording_stop`, `recording_status`,
+  `recording_retry_microphone`). It comes with the plugin.
+- **Google Chrome**, which on a Mac also records the voice in a window of its own.
 - Node 22 or later on the person's computer. Nothing is installed; the scripts in `scripts/` are prebuilt.
 
 ## Steps
@@ -41,20 +43,24 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
    `curl -s -X POST http://127.0.0.1:47613/stop` where the steps below say `recording_stop`. It prints
    `Attach script: <path>`; read that file for step 3.
 3. `recording_start` answers with the attach script. Pass it, whole and unchanged, as the `code` of
-   `browser_run_code`. It opens a microphone tab and then the start page.
-   - `RECORDING. …` — go on.
-   - `NOT RECORDING. Microphone failed: …` — the browser could not use the microphone. `Permission denied by system`
-     on macOS means the app that started the browser is not allowed to. macOS checks the app the agent runs in
-     (Terminal, iTerm, VS Code, Cursor, the Claude app), not the browser: System Settings › Privacy & Security ›
-     Microphone, turn that app on, restart it if macOS asks, then run the same attach script again (the collector keeps
-     waiting). `NotFoundError` means there is no microphone. Tell the user what it said.
-   - `NOT RECORDING. The microphone did not start within 20 s…` — the browser is probably waiting for the person to
-     allow the microphone in the Worknet recorder tab. Ask them to allow it, then run the same attach script again;
-     what was recorded so far is kept.
+   `browser_run_code`.
+   - `CAPTURE ATTACHED, voice not checked yet. …` (on a Mac) — the page is being recorded and the voice is recorded
+     in a small separate Chrome window, "Worknet recorder - your voice", that opens by itself. Call `recording_status`:
+     - `MICROPHONE ON` — go on.
+     - `WAITING FOR THE MICROPHONE` — ask the person to look for that small window. If macOS asks whether Google
+       Chrome may use the microphone, they click Allow. Check again after a few seconds. If it stays waiting, or the
+       window is not there, call `recording_retry_microphone` and check again.
+     - `MICROPHONE FAILED` — tell the person what it says. `Permission denied by system` means Google Chrome is off
+       under System Settings › Privacy & Security › Microphone: they turn Google Chrome on there (not Claude, not the
+       terminal), then you call `recording_retry_microphone`. `NotFoundError` means there is no microphone.
+     Do not tell the person to start the flow before the microphone is on.
+   - `RECORDING. …` (other systems) — the voice is recorded in a second tab of the same window. Go on.
+   - `NOT RECORDING. …` (other systems) — tell the user what it said; when they have allowed the microphone in the
+     Worknet recorder tab, run the same attach script again.
    - `The collector refused to start: Already recording…` — the microphone is already on and nothing was changed. Go
      on.
-4. Tell the person, in a few lines: the window is open on the start page; a second tab records their microphone and
-   must stay open; do the flow the way visitors should, and say out loud what visitors should get and why; press
+4. Tell the person, in a few lines: the window is open on the start page; the small recorder window (or tab) records
+   their microphone and must stay open; do the flow the way visitors should, and say out loud what visitors should get and why; press
    **Stop** on the red badge at the top of the page when done, or tell you they are done.
 5. Wait. When the person says they are done, call `recording_stop`; it answers with the ZIP path. If they pressed
    Stop, the collector stops on its own: `recording_status` then ends with `Saved <path>`.
