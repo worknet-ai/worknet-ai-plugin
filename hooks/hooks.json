@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'This session has the Worknet campaigns plugin. When the user asks for a guide, walkthrough, onboarding, tour or checklist that leads their users through their web app or site, start with the worknet-campaigns:start skill and build it as a live Worknet guide on their app. Never write a how-to document instead, and never do the tasks in their app yourself.'"
+            "command": "echo 'This session has the Worknet campaigns plugin. It builds guides, walkthroughs, onboarding, tours and checklists that lead users through a web app, as live Worknet guides on the app itself. For a request like that, the worknet-campaigns:start skill is the place to begin.'"
           }
         ]
       }

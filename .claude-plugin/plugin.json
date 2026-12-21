@@ -1,5 +1,19 @@
 {
   "name": "worknet-campaigns",
-  "version": "0.1.0",
-  "description": "Build Worknet campaigns from your own harness: gather requirements from any mix of inputs, each marked heard, seen or guessed; design the campaign; build it through the Worknet admin MCP on a test widget; preview and test it on your real site; and record the customer's approval. The customer publishes in the Worknet admin app."
+  "displayName": "Worknet Campaigns",
+  "version": "0.1.1",
+  "description": "Build live in-app guides for your web app from your coding agent. Describe the guide you want: the agent asks a few questions, looks at your app, designs the guide, builds it in your Worknet account on a test widget and shows it working on your real site. Nothing changes on your site until you take the guide live yourself in Worknet.",
+  "author": {
+    "name": "Worknet",
+    "email": "support@worknet.ai"
+  },
+  "homepage": "https://worknet.ai",
+  "repository": "https://github.com/worknet-ai/worknet-ai-plugin",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": ["onboarding", "in-app guides", "product tours", "user adoption", "worknet"],
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://www.worknet.ai/privacy-policy",
+  "supportUrl": "https://www.worknet.ai/contact",
+  "documentationUrl": "https://github.com/worknet-ai/worknet-ai-plugin#readme",
+  "termsOfServiceUrl": "https://github.com/worknet-ai/worknet-ai-plugin/blob/main/LICENSE"
 }

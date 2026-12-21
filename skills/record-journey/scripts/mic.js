@@ -1,1 +1,142 @@
-(function(){"use strict";class i extends Error{code;context;constructor(e,{code:o,cause:n,context:a={}}){super(e,{cause:n}),this.name="AppError",this.code=o,this.context=a}}function w(t){return t instanceof Error?t instanceof i||t.name==="Error"?t.message:`${t.name}: ${t.message}`:String(t)}const l=1e3,h={channelCount:1,noiseSuppression:!0,echoCancellation:!0,autoGainControl:!0},m=["audio/webm;codecs=opus","audio/webm"];function E(t){const e=t.find(o=>MediaRecorder.isTypeSupported(o));if(!e)throw new i("No supported recording format",{code:"UNSUPPORTED_MIME_TYPE",context:{candidates:t}});return e}async function S(t,e,o,n){const a=E(e),s=new MediaRecorder(t,{mimeType:a});s.addEventListener("dataavailable",r=>{r.data.size>0&&o(r.data)});const I=new Promise(r=>s.addEventListener("start",()=>r(Date.now()),{once:!0}));return s.start(l),{recorder:s,stream:t,mimeType:a,startedAtMs:await I}}async function g(t){const e=await navigator.mediaDevices.getUserMedia({audio:h}).catch(o=>{throw new i("Microphone access was not granted",{code:"MIC_PERMISSION_DENIED",cause:o,context:{constraint:"audio"}})});return S(e,m,t)}function p({recorder:t,stream:e}){return new Promise(o=>{function n(){e.getTracks().forEach(a=>a.stop()),o(Date.now())}if(t.state==="inactive")return n();t.addEventListener("stop",n,{once:!0}),t.stop()})}const y="__wnMicState",M=500,d={"content-type":"application/json"},f=document.getElementById("status");function u(t,e){globalThis[y]=t,document.body.dataset.state=t,f&&(f.textContent=e)}async function c(t,e,o){const n=await fetch(t,{method:"POST",body:e,headers:o});if(!n.ok)throw new i("The collector refused a request",{code:"COLLECTOR_REQUEST_FAILED",context:{path:t,status:n.status}})}async function T(){for(;;){await new Promise(o=>setTimeout(o,M));const t=await fetch("/mic/state"),{stopping:e}=await t.json();if(e)return}}async function _(){let t=()=>{},e=!1,o=new Promise(s=>{t=s});const n=await g(s=>{e||(o=o.then(()=>c("/mic/chunk",s)))});try{await c("/mic/started",JSON.stringify({startedAtMs:n.startedAtMs,mimeType:n.mimeType}),d)}catch(s){throw e=!0,await p(n),s}t(),u("recording","\u25CF Recording your voice. Go back to the other tab and do the walkthrough. Do not close this tab until you press Stop: closing it stops the voice recording."),await T();const a=await p(n);await o,await c("/mic/ended",JSON.stringify({endedAtMs:a}),d),u("stopped",`Done. Your recording is being saved in ${document.body.dataset.folder??"your recordings folder"}. You can close this tab.`)}_().catch(t=>{const e=w(t.cause??t);u("failed",`Microphone failed: ${e}. Tell Claude what this page says.`),c("/mic/failed",JSON.stringify({message:e}),d)})})();
+(function () {
+  'use strict';
+
+  class AppError extends Error {
+    code;
+    context;
+    constructor(message, { code, cause, context = {} }) {
+      super(message, { cause });
+      this.name = "AppError";
+      this.code = code;
+      this.context = context;
+    }
+  }
+  function describeError(error) {
+    if (!(error instanceof Error)) return String(error);
+    return error instanceof AppError || error.name === "Error" ? error.message : `${error.name}: ${error.message}`;
+  }
+
+  const TIMESLICE_MS = 1e3;
+  const MIC_CONSTRAINTS = {
+    channelCount: 1,
+    noiseSuppression: true,
+    echoCancellation: true,
+    autoGainControl: true
+  };
+  const AUDIO_MIME_TYPES = ["audio/webm;codecs=opus", "audio/webm"];
+  function pickMimeType(candidates) {
+    const supported = candidates.find((type) => MediaRecorder.isTypeSupported(type));
+    if (!supported) {
+      throw new AppError("No supported recording format", {
+        code: "UNSUPPORTED_MIME_TYPE",
+        context: { candidates }
+      });
+    }
+    return supported;
+  }
+  async function startRecorder(stream, mimeTypes, onChunk, bitsPerSecond) {
+    const mimeType = pickMimeType(mimeTypes);
+    const recorder = new MediaRecorder(stream, {
+      mimeType,
+      ...{}
+    });
+    recorder.addEventListener("dataavailable", (event) => {
+      if (event.data.size > 0) onChunk(event.data);
+    });
+    const started = new Promise(
+      (resolve) => recorder.addEventListener("start", () => resolve(Date.now()), { once: true })
+    );
+    recorder.start(TIMESLICE_MS);
+    return { recorder, stream, mimeType, startedAtMs: await started };
+  }
+  async function startAudioRecorder(onChunk) {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: MIC_CONSTRAINTS }).catch((error) => {
+      throw new AppError("Microphone access was not granted", {
+        code: "MIC_PERMISSION_DENIED",
+        cause: error,
+        context: { constraint: "audio" }
+      });
+    });
+    return startRecorder(stream, AUDIO_MIME_TYPES, onChunk);
+  }
+  function stopRecorder({ recorder, stream }) {
+    return new Promise((resolve) => {
+      function finish() {
+        stream.getTracks().forEach((track) => track.stop());
+        resolve(Date.now());
+      }
+      if (recorder.state === "inactive") return finish();
+      recorder.addEventListener("stop", finish, { once: true });
+      recorder.stop();
+    });
+  }
+
+  const MIC_STATE_KEY = "__wnMicState";
+
+  const POLL_MS = 500;
+  const JSON_HEADERS = { "content-type": "application/json" };
+  const status = document.getElementById("status");
+  function setState(state, text) {
+    globalThis[MIC_STATE_KEY] = state;
+    document.body.dataset.state = state;
+    if (status) status.textContent = text;
+  }
+  async function post(path, body, headers) {
+    const response = await fetch(path, { method: "POST", body, headers });
+    if (!response.ok) {
+      throw new AppError("The collector refused a request", {
+        code: "COLLECTOR_REQUEST_FAILED",
+        context: { path, status: response.status }
+      });
+    }
+  }
+  async function waitForStop() {
+    for (; ; ) {
+      await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+      const response = await fetch("/mic/state");
+      const { stopping } = await response.json();
+      if (stopping) return;
+    }
+  }
+  async function run() {
+    let releaseUploads = () => void 0;
+    let refused = false;
+    let uploads = new Promise((resolve) => {
+      releaseUploads = resolve;
+    });
+    const active = await startAudioRecorder((blob) => {
+      if (refused) return;
+      uploads = uploads.then(() => post("/mic/chunk", blob));
+    });
+    try {
+      await post(
+        "/mic/started",
+        JSON.stringify({ startedAtMs: active.startedAtMs, mimeType: active.mimeType }),
+        JSON_HEADERS
+      );
+    } catch (error) {
+      refused = true;
+      await stopRecorder(active);
+      throw error;
+    }
+    releaseUploads();
+    setState(
+      "recording",
+      "\u25CF Recording your voice. Go back to the other tab and do the walkthrough. Do not close this tab until you press Stop: closing it stops the voice recording."
+    );
+    await waitForStop();
+    const endedAtMs = await stopRecorder(active);
+    await uploads;
+    await post("/mic/ended", JSON.stringify({ endedAtMs }), JSON_HEADERS);
+    setState(
+      "stopped",
+      `Done. Your recording is being saved in ${document.body.dataset.folder ?? "your recordings folder"}. You can close this tab.`
+    );
+  }
+  run().catch((error) => {
+    const message = describeError(error.cause ?? error);
+    setState("failed", `Microphone failed: ${message}. Tell Claude what this page says.`);
+    void post("/mic/failed", JSON.stringify({ message }), JSON_HEADERS);
+  });
+
+})();
