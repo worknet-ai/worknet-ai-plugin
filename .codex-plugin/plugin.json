@@ -1,0 +1,7 @@
+{
+  "name": "worknet-campaigns",
+  "version": "0.1.0",
+  "description": "Build Worknet campaigns from your own harness: gather requirements from any mix of inputs, each marked heard, seen or guessed; design the campaign; build it through the Worknet admin MCP on a test widget; preview and test it on your real site; and record the customer's approval. The customer publishes in the Worknet admin app.",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

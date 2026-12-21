@@ -54,10 +54,32 @@ If a step says the marketplace or the plugin is already there, run `claude plugi
 Inside Claude Code the person can do the same with `/plugin marketplace add <source>`,
 `/plugin install worknet-campaigns@worknet` and `/mcp` to sign in.
 
+## Codex
+
+Run, with `<source>` from "Where the plugin comes from" (a GitHub `owner/repo`, a git URL, or the folder of an
+unzipped copy):
+
+```bash
+codex plugin marketplace add <source>
+codex plugin add worknet-campaigns@worknet
+codex mcp login worknet
+```
+
+In the Codex desktop app on macOS, `codex` may not be on the path; use
+`/Applications/Codex.app/Contents/Resources/codex-cli/bin/codex` instead.
+
+The last command opens the Worknet sign-in in the browser and waits for the person to approve it. If the browser does
+not open from your shell, the sign-in is the person's step: they run the same `codex mcp login worknet` command in a
+terminal of their own. A sign-in sometimes needs a second try.
+
+The plugin loads in a new session: tell the person to quit and reopen Codex.
+
+The skills were written for Claude Code first. They run in Codex, and some of their wording still names Claude.
+
 ## Any other agent
 
-The whole plugin (the browser testing and the bundled scripts) is made and tested for Claude Code. Say so to the
-person and recommend it. If they still want this agent, add the Worknet connection only:
+The whole plugin (the browser testing and the bundled scripts) is made and tested for Claude Code and Codex. Say so
+to the person and recommend one of them. If they still want this agent, add the Worknet connection only:
 
 - URL: `https://gateway.worknet.ai/v2/admin-mcp`, an HTTP MCP server named `worknet`, signed in with OAuth in the
   browser when the agent first connects. `npx add-mcp https://gateway.worknet.ai/v2/admin-mcp --name worknet -g`
