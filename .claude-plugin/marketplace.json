@@ -1,0 +1,13 @@
+{
+  "name": "worknet",
+  "owner": { "name": "Worknet" },
+  "description": "Worknet plugins for coding agents.",
+  "plugins": [
+    {
+      "name": "worknet-campaigns",
+      "source": "./",
+      "description": "Build live in-app guides (Worknet campaigns) for your web app: interview, design, build on a test widget, test on your real site, and hand over for go-live.",
+      "category": "productivity"
+    }
+  ]
+}
