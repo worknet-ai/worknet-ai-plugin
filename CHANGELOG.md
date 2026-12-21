@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A recording can be transcribed on the computer that holds it**, through the recorder connection, when the
+  agent's own commands run in a sandbox or a cloud workspace.
 - **On a Mac the voice is recorded in a small Chrome window of its own.** macOS then asks about the microphone for
   Google Chrome, which it can do from any agent app; before, the request could hang with nothing to allow.
 - **Recording works when the agent's commands run somewhere else than the browser**, as in ordinary Claude desktop

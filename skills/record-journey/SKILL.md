@@ -18,7 +18,7 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
   uses that window. It comes with the plugin; if it is missing, follow `start` ("Setting up, when it is needed"), or
   the user records with the Chrome extension instead. Other ways to drive Chrome are not supported yet.
 - **The recorder connection** (`recording_start`, `recording_stop`, `recording_status`,
-  `recording_retry_microphone`). It comes with the plugin.
+  `recording_retry_microphone`, `recording_transcribe`, `recording_transcribe_status`). It comes with the plugin.
 - **Google Chrome**, which on a Mac also records the voice in a window of its own.
 - Node 22 or later on the person's computer. Nothing is installed; the scripts in `scripts/` are prebuilt.
 
@@ -65,8 +65,8 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
 5. Wait. When the person says they are done, call `recording_stop`; it answers with the ZIP path. If they pressed
    Stop, the collector stops on its own: `recording_status` then ends with `Saved <path>`.
    `Recording failed: No microphone audio was recorded` means the microphone tab was closed or never started:
-   record again. The ZIP is on the person's computer. If you cannot read that folder from where you run, ask the
-   person for access to it (or to move the ZIP into the session folder) before the next step.
+   record again. The ZIP is on the person's computer. If you cannot read that folder from where you run, the next
+   skill transcribes it there with `recording_transcribe`; no access to the folder is needed.
 6. Continue with the `transcribe-recording` skill on that ZIP, then `gather-requirements` to add what it shows to
    the requirements file.
 

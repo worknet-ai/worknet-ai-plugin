@@ -3,7 +3,7 @@
 // (a sandbox or a virtual machine). A plugin connection starts next to the browser connection,
 // so the collector it launches is on the machine the browser can reach.
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const COLLECTOR = join(dirname(fileURLToPath(import.meta.url)), 'collector.mjs');
 const COLLECTOR_URL = 'http://127.0.0.1:47613';
+const TRANSCRIBER = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'transcribe-recording', 'scripts', 'transcribe.mjs');
 const START_TIMEOUT_MS = 15000;
 // WHY a browser of its own for the voice, on macOS: the system gives the microphone to the app it
 // holds responsible. A browser started by an agent's connection can end up with no responsible app
@@ -52,6 +53,28 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: {} },
   },
   {
+    name: 'recording_transcribe',
+    description:
+      'Turn a recording ZIP into a walkthrough on the machine that holds the recording, in the background. Use this when your own commands run somewhere else than that machine. Then call recording_transcribe_status until it is finished.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        recording: {
+          type: 'string',
+          description: 'The ZIP or its folder. Leave out for the newest ZIP in Downloads/worknet-recordings.',
+        },
+        language: { type: 'string', description: 'The spoken language, for example en. Leave out to detect it.' },
+        model: { type: 'string', description: 'A Whisper model name. Leave out for the default.' },
+      },
+    },
+  },
+  {
+    name: 'recording_transcribe_status',
+    description:
+      'Say whether the transcription is still running. When it has finished, the answer holds the whole walkthrough.md.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
     name: 'recording_status',
     description:
       'Say whether the collector is running and whether the microphone is on, and show the collector\'s latest output, which ends with `Saved <path>` after the person pressed Stop in the page.',
@@ -60,6 +83,48 @@ const TOOLS = [
 ];
 
 const collector = { child: undefined, output: '', exitCode: undefined, voiceOpened: false };
+
+const transcription = { child: undefined, output: '', exitCode: undefined };
+
+function startTranscription({ recording, language, model }) {
+  if (transcription.child) return 'A transcription is already running. Call recording_transcribe_status.';
+  transcription.output = '';
+  transcription.exitCode = undefined;
+  const args = [
+    TRANSCRIBER,
+    ...(recording ? [recording] : []),
+    ...(language ? ['--language', language] : []),
+    ...(model ? ['--model', model] : []),
+  ];
+  const child = spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+  transcription.child = child;
+  function onOutput(chunk) {
+    transcription.output += chunk.toString();
+  }
+  child.stdout.on('data', onOutput);
+  child.stderr.on('data', onOutput);
+  child.on('error', (error) => {
+    transcription.output += `\n${error.message}`;
+  });
+  child.on('exit', (code) => {
+    transcription.child = undefined;
+    transcription.exitCode = code;
+  });
+  return 'Transcription started. It takes about twice the length of the recording; the first run also downloads a model of about 550 MB. Call recording_transcribe_status to follow it.';
+}
+
+function describeTranscription() {
+  const output = transcription.output.trim();
+  if (transcription.child) return `STILL RUNNING.\n${output.split('\n').slice(-8).join('\n')}`;
+  if (transcription.exitCode === undefined) return 'No transcription was started.';
+  if (transcription.exitCode !== 0) return `FAILED (exit code ${transcription.exitCode}). Show the person this message:\n${output}`;
+  const walkthrough = output
+    .split(/\s+/)
+    .flatMap((word) => [word, join(word, 'walkthrough.md')])
+    .find((path) => path.endsWith('walkthrough.md') && existsSync(path));
+  if (!walkthrough) return `FINISHED, but the walkthrough file was not found in the output:\n${output}`;
+  return `FINISHED.\n${output}\n\n===== ${walkthrough} =====\n${readFileSync(walkthrough, 'utf8')}`;
+}
 
 function send(message) {
   process.stdout.write(`${JSON.stringify(message)}\n`);
@@ -200,6 +265,8 @@ async function callTool(name, args) {
   if (name === 'recording_retry_microphone') return openVoiceWindow();
   if (name === 'recording_stop') return stopCollector();
   if (name === 'recording_status') return describeStatus();
+  if (name === 'recording_transcribe') return startTranscription(args);
+  if (name === 'recording_transcribe_status') return describeTranscription();
   throw new Error(`Unknown tool ${name}`);
 }
 
@@ -238,9 +305,11 @@ async function handle(message) {
 
 function stopChild() {
   collector.child?.kill();
+  transcription.child?.kill();
   closeVoiceWindow();
 }
 
+process.stdout.on('error', () => process.exit(0));
 process.on('exit', stopChild);
 process.on('SIGINT', () => process.exit(0));
 process.on('SIGTERM', () => process.exit(0));

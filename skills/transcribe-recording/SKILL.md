@@ -25,7 +25,13 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
 1. Find the recording. Use the ZIP or folder the user named. Without one, the script takes the newest ZIP in
    `~/Downloads/worknet-recordings/`. If the user saves to another folder (the extension lets them pick one inside
    Downloads), ask for it or pass that folder.
-2. Run the script in this skill's base directory (shown when the skill loads):
+2. If your own commands do not run on the computer that holds the recording (you cannot read the ZIP's folder, or
+   you run in a sandbox or a cloud workspace), do not install anything where you run. Call the recorder connection's
+   `recording_transcribe` tool (`recording` is the ZIP, or leave it out for the newest one; `language` when known),
+   then `recording_transcribe_status` every 20 seconds or so until it says `FINISHED`: the answer holds the whole
+   `walkthrough.md`, and the files are written next to the ZIP on that computer. `FAILED` carries the message to
+   show the user (step 3). Then go on at step 4.
+   Otherwise, run the script in this skill's base directory (shown when the skill loads):
 
    ```bash
    node <skill base directory>/scripts/transcribe.mjs [<recording.zip | folder>] [--language en] [--model <name>]
