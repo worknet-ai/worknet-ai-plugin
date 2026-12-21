@@ -11,7 +11,16 @@
     },
     "playwright": {
       "command": "npx",
-      "args": ["@playwright/mcp@latest"]
+      "args": [
+        "@playwright/mcp@latest"
+      ]
+    },
+    "recorder": {
+      "command": "sh",
+      "args": [
+        "-c",
+        "for d in \"${CLAUDE_PLUGIN_ROOT}\" \"$PWD\" \"$HOME\"/.codex/plugins/cache/*/worknet-campaigns/*; do f=\"$d/skills/record-journey/scripts/recorder-mcp.mjs\"; [ -f \"$f\" ] && exec node \"$f\"; done; echo \"Worknet recorder script not found\" >&2; exit 1"
+      ]
     }
   }
 }

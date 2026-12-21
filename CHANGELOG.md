@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Recording works when the agent's commands run somewhere else than the browser**, as in ordinary Claude desktop
+  sessions. A new recorder connection starts the collector next to the browser; `record-journey` uses its
+  `recording_start` and `recording_stop` tools instead of commands.
 - **Codex can install the plugin.** A Codex manifest and marketplace file sit beside the Claude ones, so one copy of
   this repository installs in both.
 - **Worknet sign-in works from Codex.** Codex signs in on its own local port (33419), so it no longer collides with
