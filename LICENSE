@@ -1,10 +1,8 @@
 Worknet Campaigns plugin
 Copyright (c) 2026 Worknet. All rights reserved.
 
-This license covers the files in this repository (the "Software"): the plugin's skill, hook,
-script, configuration and documentation files. The scripts include open-source software from
-other authors; that software stays under its own license, as listed in THIRD_PARTY_NOTICES.md,
-and nothing here limits your rights under those licenses.
+This license covers the files in this repository (the "Software"): the plugin's skill,
+configuration and documentation files.
 
 1. Permission to use. Worknet grants you a free, non-exclusive, non-transferable, revocable
    permission to install the Software and use it with Claude and other coding agents, for your

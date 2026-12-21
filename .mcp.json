@@ -4,10 +4,6 @@
       "type": "http",
       "url": "https://gateway.worknet.ai/v2/admin-mcp",
       "oauth": { "callbackPort": 33418 }
-    },
-    "playwright": {
-      "command": "npx",
-      "args": ["-y", "@playwright/mcp@0.0.88"]
     }
   }
 }

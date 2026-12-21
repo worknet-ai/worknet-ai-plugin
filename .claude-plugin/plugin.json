@@ -1,8 +1,8 @@
 {
   "name": "worknet-campaigns",
   "displayName": "Worknet Campaigns",
-  "version": "0.1.1",
-  "description": "Build live in-app guides for your web app from Claude Code. Describe the guide you want: Claude asks a few questions, looks at your app, designs the guide, builds it in your Worknet account on a test widget and shows it working on your real site. Nothing changes on your site until you take the guide live yourself in Worknet.",
+  "version": "0.1.2",
+  "description": "Build live in-app guides for your web app from Claude. Describe the guide you want: Claude asks a few questions, looks at your app, designs the guide, builds it in your Worknet account on a test widget and checks it on your real site. Nothing changes on your site until you take the guide live yourself in Worknet.",
   "author": {
     "name": "Worknet",
     "email": "support@worknet.ai"
@@ -10,7 +10,13 @@
   "homepage": "https://worknet.ai",
   "repository": "https://github.com/worknet-ai/worknet-ai-plugin",
   "license": "SEE LICENSE IN LICENSE",
-  "keywords": ["onboarding", "in-app guides", "product tours", "user adoption", "worknet"],
+  "keywords": [
+    "onboarding",
+    "in-app guides",
+    "product tours",
+    "user adoption",
+    "worknet"
+  ],
   "icon": "./.claude-plugin/icon.png",
   "privacyPolicyUrl": "https://www.worknet.ai/privacy-policy",
   "supportUrl": "https://www.worknet.ai/contact",

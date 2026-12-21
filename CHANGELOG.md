@@ -1,5 +1,15 @@
 # Changelog
 
+## worknet-campaigns 0.1.2 (directory edition)
+
+- **Skills and the Worknet connection only**, so the plugin can be listed before Worknet is a Verified publisher:
+  no session-start hook, no bundled browser and no scripts.
+- Recording a walkthrough, transcription and putting the test widget on the site from Claude's own browser are not
+  in this edition. `show-widget` replaces `inject-widget`: you turn the test widget on in your own Chrome with the
+  Worknet Assistant extension.
+- Claude looks at your app and tests the guide with a browser tool the session already has, such as Claude in
+  Chrome.
+
 ## worknet-campaigns 0.1.1
 
 - **Ready for the Claude plugin directory.** Adds a license, an icon and the listing links; the README now says what

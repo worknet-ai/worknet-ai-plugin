@@ -176,9 +176,9 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
    covers, and whether it is covered, partial or not covered, with the reason. Show it to the user. Never call the
    work done with an unexplained row.
 
-Next, show the campaign on the target site with `inject-widget` and check it there with `validate-campaign`. Go
+Next, show the campaign on the target site with `show-widget` and check it there with `validate-campaign`. Go
 straight on in the same turn, with a one-line progress note: the test widget and the test data were agreed in the
-interview, so there is nothing to ask between the build and the test.
+interview, so the only thing to ask between the build and the test is what `show-widget` needs from the user.
 
 ## Revising
 

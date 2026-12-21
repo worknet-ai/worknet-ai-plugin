@@ -17,7 +17,7 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
   `confirmed` ones; a `proposed` one goes back to `gather-requirements` first. Without a session folder, run `start`.
 - `worknet-campaigns/app-map.md`, if it exists: the pages and selectors already checked on the live app.
 - `walkthrough.md` of any recording the requirements cite. A recording is optional: a campaign can be designed from
-  docs and a look at the app alone. If a cited recording has no walkthrough, run `transcribe-recording` first.
+  docs and a look at the app alone. If a cited recording has no walkthrough, ask the user for its steps in words: this edition does not transcribe recordings.
 - The screen video or screenshots, for moments the words and clicks do not explain.
 - Anything else the user gives: docs, SOPs, requirement text, answers in this chat. They count as **heard**.
 
@@ -211,7 +211,7 @@ A step that only brings the visitor to a page skips when they are already there.
    page and `about:blank`. The `START` line is the page the recording began on.
 2. Find the steps: each is something the visitor must do, usually a narration sentence plus the actions that follow.
    Keep the person's order.
-3. When a moment is unclear, look: extract a frame at that time (see `transcribe-recording`) or open the screenshot,
+3. When a moment is unclear, look: open the screenshot for that time,
    and read it.
 4. Pick the campaign type. The build docs' types are `announcement`, `reactive`, `checklist`, `bulletin` and
    `hotspots`; a step-by-step task list is a `checklist` with one flow per row. Mark the choice heard if the person

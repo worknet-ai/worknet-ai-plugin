@@ -13,7 +13,10 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
 ## What you need
 
 - `campaigns/<name>/design.md`, its requirements in `requirements.md`, `records.json` and `app-map.md`.
-- The widget on the target site: run `inject-widget` first.
+- The widget on the target site: `show-widget` first.
+- A browser tool this session already has, on the browser where the widget shows. With none, you cannot run the
+  guide yourself: ask the user to walk through it and tell you what they see at each step, read what happened
+  through the connection, and report the run as checked by the user, not by you.
 - The Worknet connection (`api_request`), to read what happened.
 
 ## Run it
@@ -136,7 +139,7 @@ clear it before they answer.
 
 A campaign with several flows is validated flow by flow, and the flows can run at the same time: give each flow
 to its own sub-agent, then fix all findings together and re-run until every flow passes. Each sub-agent needs its
-own browser (its own window and visitor), with the widget loaded by `inject-widget`, so their visitors' progress and
+own browser (its own window and visitor), with the widget shown as `show-widget` describes, so their visitors' progress and
 cards do not mix. With one shared browser window, run the flows one after another. These runs come on top of the
 one run of the whole guide in order, which no split run replaces.
 
@@ -147,7 +150,7 @@ Write `campaigns/<name>/test-results.md`, newest run first:
 ```markdown
 ## Run <n>, <date and time>
 
-- Site: <URL>. Widget: <widgetKey>, script <widget script URL>, from the inject-widget answer. Visitor: <id>.
+- Site: <URL>. Widget: <widgetKey>, script <widget script URL>, as `show-widget` recorded them. Visitor: <id>.
 - Worknet: <admin app address>, deployment <`stage` and `version` from `GET /public/meta` through the connection>.
 - Plugin: worknet-campaigns <version from plugin.json>, <git commit or install source if known>.
 - Records as tested: <for each record in records.json: kind, _id, updatedAt from the GET just before the run>.

@@ -22,8 +22,7 @@ and success.
 |---|---|---|
 | The interview | Ask the user (see below). Always used: it fills what the other inputs leave out | heard |
 | Docs, SOPs, requirement text | Read them. Write a short note per document in `inputs/`: what it is, where the original is, which requirements came from it. Never edit the customer's files | heard, citing the section |
-| A recording | Run `transcribe-recording` first, then read `walkthrough.md`. The narration is heard; what the person did is seen | heard with the time, or seen with the line |
-| A journey video | Take frames with `ffmpeg` to see what happens (seen). Transcribing a video that is not a recording ZIP is not supported yet: ask the user what was said, or for a written version (heard) | seen with the time |
+| A recording or a video | This edition does not transcribe recordings or take frames from a video. Ask the user for a written version of the steps, or to tell you what happens and what was said. A `walkthrough.md` that already exists is read as before | heard, or seen with the line |
 | A look at the live app | Open the target site in the harness browser: page titles, navigation, the main actions. What is on screen is seen. What the customer wants from it is not. Look only in the browser, never at the page's code. If the browser does not work, say so in plain words and follow `start` ("Setting up, when it is needed") | seen with the URL |
 
 If transcription is not available for a narrated recording, say so, then use what is seen and ask in the interview

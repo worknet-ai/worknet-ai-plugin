@@ -1,6 +1,6 @@
 ---
 name: start
-description: Start or resume building a live in-app guide (a Worknet campaign) for a web app — set up or reopen the local folder that holds the requirements, recordings and designs, and ask what the user wants visitors to do. Use whenever the user wants a guide, walkthrough, onboarding, product tour, checklist or help that leads their users or visitors through their app or site ("I want a guide for new users of our app"), even when they never say Worknet or campaign; for any Worknet campaign work (a first campaign, a new one, maintaining one, or CS building for a customer); before the other skills in this plugin; and when the user comes back to earlier campaign work. Never answer such a request with a written how-to, or by doing the tasks in their app yourself: the guide is built in Worknet and shown on their app.
+description: "Start or resume building a live in-app guide (a Worknet campaign) for a web app — set up or reopen the local folder that holds the requirements and designs, and ask what the user wants visitors to do. Use whenever the user wants a guide, walkthrough, onboarding, product tour, checklist or help that leads their users or visitors through their app or site (\"I want a guide for new users of our app\"), even when they never say Worknet or campaign; for any Worknet campaign work (a first campaign, a new one, maintaining one, or CS building for a customer); before the other skills in this plugin; and when the user comes back to earlier campaign work. Never answer such a request with a written how-to, or by doing the tasks in their app yourself: the guide is built in Worknet and shown on their app."
 ---
 
 # Start a campaign session
@@ -66,7 +66,6 @@ worknet-campaigns/
 ├── requirements.md      target site, inputs, requirements (heard / seen / guessed), decisions, approvals
 ├── app-map.md           pages of the customer's app, elements with checked selectors, what each role sees
 ├── inputs/              one note per input the customer gave; their own files are never edited
-├── recordings/          recording ZIPs, each unzipped next to it with its walkthrough
 └── campaigns/<name>/    design.md, records.json (every Worknet record built for it), test-results.md
 ```
 
@@ -79,10 +78,10 @@ folder (give the full path); started anywhere else, it will not find this work.
 
 ## 2. Setting up, when it is needed
 
-The plugin brings both connections with it: the user installs nothing and never gives an address. The Worknet
-connection's address is in the plugin's `.mcp.json`. Both point at production; a Worknet developer testing another
-Worknet loads a copy of the plugin whose `.mcp.json` names that connection, and sets `WORKNET_ADMIN_URL` (the admin
-app, where the widget script comes from) before starting Claude. Check both once, quietly, right after the folder is set up and before the
+The plugin brings the Worknet connection with it: the user never gives an address. Its address is in the plugin's
+`.mcp.json` and points at production. This edition does not bring a browser. To look at the user's website and to
+test the guide, use a browser tool this session already has, for example Claude in Chrome, the Claude desktop
+app's browser, or a browser connection the user added. Check both once, quietly, right after the folder is set up and before the
 first question: that the browser tool is available, and that a read-only `GET` on the Worknet connection answers.
 A missing one is found now, with one plain message, never part-way through the build or the test. When one is
 missing, say in plain words what you need it for, and carry on with whatever does not need it. Never
@@ -92,20 +91,19 @@ assume the user has a terminal: they may be in the Claude desktop app.
 |---|---|---|---|
 | A Worknet account for their company | Everything Worknet holds | The connection below answers | "Do you have a Worknet account for your company? If not, Worknet's team sets it up." Stop until it exists |
 | Signed in to Worknet | Creating and checking the campaign (`build-campaign` and later) | The Worknet connection's `api_request` tool is available, and a `GET` on a read-only list, such as campaigns, answers | "To create this in your Worknet account, I need you to sign in once. Type `/mcp`, choose worknet, and sign in with your Worknet login in the page that opens. Then tell me." CS uses the staff member's own login. If the connection is missing or fails, use the "can't reach your Worknet account" message above |
-| A browser I can use | Looking at their website, recording a walkthrough, showing and testing the campaign | The browser connection's `browser_run_code` tool is available | Nothing to ask: the window opens the first time you use it. If it does not work: "I can't open a browser right now, so I can't look at your website yet. Please try again later; if it keeps happening, contact Worknet support." |
+| A browser I can use | Looking at their website, showing and testing the campaign | A browser tool is available in this session | If there is none: "To look at your website and test the guide, I need a browser I can use. You can turn on Claude in Chrome, or tell me which pages and buttons the guide should point at and I will work from that." Without one, design and build from what the user describes, and say plainly that the guide was not tested on the site |
 | Their website's address | Looking at the site, testing | `requirements.md` names it | Ask for it, and record it in `requirements.md` with who gave it |
-| Transcription | Narrated recordings and videos only | `transcribe-recording` checks it when there is something to transcribe | Optional |
 
-The Recorder and Worknet Assistant Chrome extensions are not needed here: Claude records and shows the widget by
-itself. The extensions are for customers who work without Claude, for example when CS builds for them.
+This edition does not record walkthroughs: requirements come from the interview, the user's documents and a look
+at the app. To see the test widget on the real site, the user adds the Worknet Assistant Chrome extension to
+their Chrome (`show-widget`).
 
 ## 3. Go on
 
 - New requirements, or an updated customer document: `gather-requirements`.
-- The requirements need to see a journey: `record-journey`, then `transcribe-recording`.
 - Confirmed requirements for a campaign: `design-campaign`.
 - A design ready for the builder, or a change to a built campaign: `build-campaign`.
-- A built campaign to see or check on the site: `inject-widget`, then `validate-campaign`.
+- A built campaign to see or check on the site: `show-widget`, then `validate-campaign`.
 - A validated campaign for the customer to approve and publish: `go-live`.
 
 Every skill reads and writes inside this folder. Keep one folder per customer product.
