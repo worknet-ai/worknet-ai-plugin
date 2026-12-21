@@ -1,5 +1,14 @@
 # Changelog
 
+## worknet-campaigns 0.1.1
+
+- **Ready for the Claude plugin directory.** Adds a license, an icon and the listing links; the README now says what
+  the plugin records, downloads and sends.
+- The browser connection runs Playwright MCP at a fixed version (0.0.88) instead of the latest one.
+- The Worknet connection's address is fixed in `.mcp.json`; the `WORKNET_MCP_URL` override is gone.
+- The scripts are shipped readable (not minified). Their behaviour is unchanged.
+- The session-start note only says the plugin is installed and which skill starts a guide.
+
 ## worknet-campaigns 0.1.0
 
 - **First version in this repository.** The plugin builds live in-app guides (Worknet campaigns): interview, design,

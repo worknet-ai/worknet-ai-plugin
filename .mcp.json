@@ -2,12 +2,12 @@
   "mcpServers": {
     "worknet": {
       "type": "http",
-      "url": "${WORKNET_MCP_URL:-https://gateway.worknet.ai/v2/admin-mcp}",
+      "url": "https://gateway.worknet.ai/v2/admin-mcp",
       "oauth": { "callbackPort": 33418 }
     },
     "playwright": {
       "command": "npx",
-      "args": ["@playwright/mcp@latest"]
+      "args": ["-y", "@playwright/mcp@0.0.88"]
     }
   }
 }
