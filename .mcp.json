@@ -3,7 +3,11 @@
     "worknet": {
       "type": "http",
       "url": "https://gateway.worknet.ai/v2/admin-mcp",
-      "oauth": { "callbackPort": 33418 }
+      "oauth": {
+        "callbackPort": 33418,
+        "callback_url": "http://localhost:33419/callback",
+        "callback_port": 33419
+      }
     },
     "playwright": {
       "command": "npx",

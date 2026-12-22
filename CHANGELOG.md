@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Codex can install the plugin.** A Codex manifest and marketplace file sit beside the Claude ones, so one copy of
+  this repository installs in both.
+- **Worknet sign-in works from Codex.** Codex signs in on its own local port (33419), so it no longer collides with
+  Claude Code on 33418.
+
 ## worknet-campaigns 0.1.1
 
 - **Ready for the Claude plugin directory.** Adds a license, an icon and the listing links; the README now says what
