@@ -23,7 +23,7 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
 ## Two ways
 
 1. **Worknet's preview in the user's own browser.** A user who already uses the Worknet Assistant preview sees the
-   test widget on the pages of their site, in their own browser only. Tell them which test widget it is (its
+   test widget on the pages of the user's site, in their own browser only. Tell them which test widget it is (its
    name, and its key from `records.json`), and ask them to tell you when they see it. Ask first whether they have
    the preview. If they do not, use the second way, or Worknet's team helps them.
    - The preview carries its own copy of the widget. If a card looks different from the design, or does not show
@@ -32,8 +32,8 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
    - If the site already has a Worknet widget of its own, ask the user what they see: one widget, or two. Do not
      run `validate-campaign` while two widgets are on the page.
 2. **A test page.** A test copy of the page that carries the test widget (`build-api/agents-and-widgets`,
-   "Loading a widget on a test page"). The user's developer prepares it from the embed code the Worknet admin app
-   shows for the test widget. The test page must also be allowed on the test widget.
+   "Loading a widget on a test page"). The user's developer prepares it with the test widget's key, as the Worknet admin app
+   shows it. The test page must also be allowed on the test widget.
 
 Never try to get the widget onto the site by changing the site's security settings from a browser tool, and never
 ask the user to turn a browser's protections off.

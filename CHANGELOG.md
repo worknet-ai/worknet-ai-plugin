@@ -13,7 +13,7 @@
 
 ## worknet-campaigns 0.1.2 to 0.1.4 (directory edition)
 
-- **Skills and the Worknet connection only.** This edition is instructions for Claude and one connection to your
+- **Skills and the Worknet connection only.** This edition is instructions for Claude and one connection with your
   Worknet account. It runs nothing on your computer.
 - Recording a walkthrough and transcription are not in this edition: requirements come from the interview, your
   documents and a look at your app.
