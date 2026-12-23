@@ -7258,18 +7258,44 @@ async function writeZip(source, folder) {
 }
 function parseOptions() {
   const { values } = parseArgs({
-    options: { url: { type: "string" }, out: { type: "string" } }
+    options: { url: { type: "string" }, out: { type: "string" }, stop: { type: "boolean" } }
   });
+  if (values.stop) return { stop: true };
   if (!values.url) {
     throw new AppError("Pass the page to start on: --url <https://...>", {
       code: "MISSING_URL",
       context: { args: process.argv.slice(2) }
     });
   }
-  return { startUrl: new URL(values.url).href, folder: resolve(values.out ?? DEFAULT_FOLDER) };
+  return { stop: false, startUrl: new URL(values.url).href, folder: resolve(values.out ?? DEFAULT_FOLDER) };
+}
+async function stopRunningRecording() {
+  let response;
+  try {
+    response = await fetch(`${COLLECTOR_ORIGIN}/stop`, { method: "POST" });
+  } catch (error2) {
+    if (error2.cause?.code !== "ECONNREFUSED") throw error2;
+    throw new AppError("No recording is running", { code: "NO_COLLECTOR", context: {} });
+  }
+  const body = await response.text();
+  if (!response.ok) {
+    throw new AppError(`Could not stop the recording: ${body}`, {
+      code: "STOP_FAILED",
+      context: { status: response.status }
+    });
+  }
+  console.log(`Saved ${JSON.parse(body).zip}`);
 }
 function main() {
-  const { startUrl, folder } = parseOptions();
+  const options = parseOptions();
+  if (options.stop) {
+    stopRunningRecording().catch((error2) => {
+      console.error(describeError(error2));
+      process.exitCode = 1;
+    });
+    return;
+  }
+  const { startUrl, folder } = options;
   const captureScriptPath = join(SCRIPT_DIR, "capture.js");
   const micScript = readFileSync(join(SCRIPT_DIR, "mic.js"), "utf8");
   const recording = createFlowRecording({ startUrl });
@@ -7374,7 +7400,7 @@ function main() {
   });
   server.on("error", (error2) => {
     console.error(
-      error2.code === "EADDRINUSE" ? `Port ${COLLECTOR_PORT} is busy: another recording is running. Stop it with: curl -X POST ${COLLECTOR_ORIGIN}/stop` : describeError(error2)
+      error2.code === "EADDRINUSE" ? `Port ${COLLECTOR_PORT} is busy: another recording is running. To stop it, run this script with --stop` : describeError(error2)
     );
     process.exit(1);
   });

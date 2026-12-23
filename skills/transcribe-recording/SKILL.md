@@ -27,26 +27,27 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
    Downloads), ask for it or pass that folder.
 2. Run the script in this skill's base directory (shown when the skill loads):
 
-   ```bash
+   ```
    node <skill base directory>/scripts/transcribe.mjs [<recording.zip | folder>] [--language en] [--model <name>]
    ```
 
    - It unzips next to the ZIP (`<name>.zip` → `<name>-<id>/`, where the id comes from the ZIP's content) and prints
      that folder. Unzipping never overwrites a folder that is already there, so a ZIP that was replaced gets a new
      folder. A run on the same ZIP uses its folder again and writes `transcript.json` and `walkthrough.md` in it anew.
-   - After it unzips, it checks the recording, before it looks for the tools, downloads a model or transcribes. If it
+   - After it unzips, it checks the recording, before it looks for the tools, fetches a model or transcribes. If it
      says the recording is unsupported or not usable, show the user that message and stop.
    - `--language` defaults to `auto`. Pass the spoken language when it is known; detection on a short clip can pick
      the wrong one.
    - `--model` is a Whisper model name or a path to a `ggml-*.bin` file. The default, `large-v3-turbo-q5_0`, is the
      accurate one; `small` or `base` are faster and get more words wrong. Do not switch to a smaller model to save
      time.
-   - The first run downloads the model (about 550 MB) and a small voice-detection model once to
+   - The first run fetches the model (about 550 MB) and a small voice-detection model once to
      `~/.cache/worknet-recorder/whisper/`. Tell the user. Transcribing takes about twice the recording's length on a
      laptop, so give the command a long timeout or run it in the background.
    - To spell on-screen words right, it hands Whisper the names of the elements the person touched, from
      `timeline.json`. `transcript.json` keeps that hint.
-3. If it stops with an install message, show the user that exact command and wait. It needs Node 22 or later,
+3. If it stops because a tool is missing, tell the user which one and where the message says to get it, and
+   wait. It needs Node 22 or later,
    `ffmpeg` and whisper.cpp (`whisper-cli`). Nothing leaves the machine: transcription runs locally.
 4. Read `walkthrough.md` and give the user a short summary: how long, which pages, the main steps. Speech to text makes
    mistakes on product names — check a doubtful word against the element names in the walkthrough and the page text

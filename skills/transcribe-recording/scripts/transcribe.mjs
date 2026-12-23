@@ -283,7 +283,7 @@ function findWhisper() {
   const command = WHISPER_COMMANDS.find(hasCommand);
   if (!command) {
     throw new TranscribeError(
-      "whisper.cpp is not installed. macOS: `brew install whisper-cpp`. Linux/Windows: build it from https://github.com/ggml-org/whisper.cpp and put whisper-cli on PATH."
+      "whisper.cpp was not found on this computer. Get it from https://github.com/ggml-org/whisper.cpp and make sure whisper-cli is on PATH."
     );
   }
   return command;
@@ -291,7 +291,7 @@ function findWhisper() {
 function assertFfmpeg() {
   if (!hasCommand("ffmpeg")) {
     throw new TranscribeError(
-      "ffmpeg is not installed. macOS: `brew install ffmpeg`. Linux: `sudo apt install ffmpeg`. Windows: `winget install ffmpeg`."
+      "ffmpeg was not found on this computer. Get it from https://ffmpeg.org and make sure it is on PATH."
     );
   }
 }
@@ -300,11 +300,11 @@ async function ensureCachedFile(file, baseUrl) {
   if (existsSync(target)) return target;
   mkdirSync(MODEL_DIR, { recursive: true });
   const url = `${baseUrl}/${file}`;
-  console.error(`Downloading ${file} once to ${MODEL_DIR} ...`);
+  console.error(`Fetching ${file} once to ${MODEL_DIR} ...`);
   const response = await fetch(url);
   if (!response.ok || !response.body) {
     throw new TranscribeError(
-      `Could not download ${url} (HTTP ${response.status}). Check the model name.`
+      `Could not fetch ${url} (HTTP ${response.status}). Check the model name.`
     );
   }
   const partial = `${target}.part`;

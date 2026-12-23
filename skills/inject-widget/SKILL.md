@@ -17,8 +17,8 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
 - **The widget key:** `widgetKey` in `campaigns/<name>/records.json` (the test widget `build-campaign` created).
   Never load a key you did not build unless the user names it.
 - **The widget script URL:** `<Worknet admin address>/chat-widget/embed.js` (`build-api/agents-and-widgets`,
-  "Loading a widget on a test page"). The admin address is `https://platform.worknet.ai`, unless `printenv
-  WORKNET_ADMIN_URL` gives another one (a Worknet developer testing another Worknet sets it). Never guess it from
+  "Loading a widget on a test page"). The admin address is `https://platform.worknet.ai`, unless the
+  user names another one (a Worknet developer testing another Worknet does). Never guess it from
   the Worknet connection's address: a key built on another Worknet answers 401.
 - **The target site allowed** on the test widget: its origin matches the chat app's `allowedSiteGlobs`. Otherwise
   the widget answers 403.

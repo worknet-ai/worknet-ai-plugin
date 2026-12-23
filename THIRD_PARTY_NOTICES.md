@@ -12,8 +12,8 @@ MIT License, whose text follows the list.
 | fflate | 0.8.3 | Copyright (c) 2026 Arjun Barrett | `record-journey/scripts/collector.mjs` | https://github.com/101arrowz/fflate |
 | Zod | 4.6.7 | Copyright (c) 2025 Colin McDonnell | `record-journey/scripts/collector.mjs` | https://github.com/colinhacks/zod |
 
-Playwright MCP, Node.js, Google Chrome, `ffmpeg` and whisper.cpp are not part of the plugin. They are installed or
-downloaded on your computer from their own sources, under their own licenses.
+Playwright MCP, Node.js, Google Chrome, `ffmpeg` and whisper.cpp are not part of the plugin. They come
+from their own sources, under their own licenses.
 
 ## MIT License
 
