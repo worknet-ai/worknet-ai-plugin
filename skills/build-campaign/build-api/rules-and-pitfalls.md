@@ -83,7 +83,7 @@ So when a flow misbehaves, fix what the agent is told: the flow and step `llmDes
 ## Visitor progress and repeat tests
 
 - Show counts, cooldowns, completion and the 10-minute default focus gap all persist for each visitor. A second test with the same browser often shows nothing. That is correct behaviour, not a bug.
-- Reset by deleting the visitor (`DELETE /campaign-visitors/:id`, which removes all of their campaign and flow progress) or by using a new browser profile. There is no reset endpoint.
+- Reset by deleting the visitor (`delete /campaign-visitors/:id`, which removes all of their campaign and flow progress) or by using a new browser profile. There is no reset endpoint.
 - Campaign progress can be read (`GET /campaign-visitors/:id/progress`). **Gap:** flow and step progress cannot be read through the admin API. Use the chat transcript to see what the agent recorded.
 
 ## Known product issues

@@ -148,7 +148,7 @@ Other create/update checks, in route order: empty containers, window (`endAt` be
 | `GET /campaigns/:id` | | `{ data }` with the two counts | 404 unknown id |
 | `POST /campaigns` | the type's arm, minus `_id`/timestamps | **201** `{ data }` | Runs every check above. 409 on duplicate name |
 | `PUT /campaigns/:id` | `campaignUpdateSchema` | 200 `{ data }` | Snapshot replace, see below |
-| `DELETE /campaigns/:id` | | `{success:true}` | 409 while a chat app lists it. Removes the id from bulletin entries, then deletes this campaign's show-progress rows (`kind:"campaign"`). Flow progress is kept |
+| `delete /campaigns/:id` | | `{success:true}` | 409 while a chat app lists it. Removes the id from bulletin entries, then deletes this campaign's show-progress rows (`kind:"campaign"`). Flow progress is kept |
 
 **PUT semantics.** `name`, `type`, `opening` and `behavior` are required, and `reactive` also requires `triggers`. Everything else is optional and behaves like this when omitted:
 
@@ -202,7 +202,7 @@ POST and PUT also check: layout kind and content fit (`CampaignFlowLayoutKindErr
 | `GET /campaign-flows`, `GET /campaign-flows/:id` | |
 | `POST /campaign-flows` | 201 |
 | `PUT /campaign-flows/:id` | `name`, `llmDescription`, `steps` required. Omitted `defaultLayoutId`, `defaultThemeId` or `onStepDismiss` is **removed** |
-| `DELETE /campaign-flows/:id` | 409 while a campaign names it. Deletes all visitor progress for this flow |
+| `delete /campaign-flows/:id` | 409 while a campaign names it. Deletes all visitor progress for this flow |
 
 ### How the agent drives flows (runtime)
 
@@ -233,7 +233,7 @@ Four system defaults always exist, with no tenant row: `campaign-layout-banner-d
 | `GET /campaign-layouts/resolved`, `GET /campaign-layouts/resolved/:id` | Defaults plus overrides, unpaginated |
 | `POST /campaign-layouts` | 201. The name must not be a default's name (400 `CampaignLayoutReservedNameError`), unique (409 `CampaignLayoutNameExistsError`) |
 | `PUT /campaign-layouts/:id` | Full body (create shape plus optional `clientShownDocs`/`clientPartial`). On a predetermined id with no row this **creates the override** (201). The kind must match the default (`CampaignLayoutKindMismatchError`), and the name is forced to the default's. On an existing row the kind cannot change (`CampaignLayoutKindImmutableError`) |
-| `DELETE /campaign-layouts/:id` | Custom id: 409 while referenced. Predetermined id: removes the override, and dependents revert to the system default |
+| `delete /campaign-layouts/:id` | Custom id: 409 while referenced. Predetermined id: removes the override, and dependents revert to the system default |
 
 Coherence rules (400 schema errors): the geometry must fit the kind. A banner is top or bottom, `fill` × `line`. A callout is `to:"element"`, `fit` × `fit`. A box or checklist sits on a screen cell its size allows. A non-banner layout with `header` forbidden cannot turn on `title` or `eyebrow`. `dismissOnEscapeAndBackdrop` needs `backdrop:"dim"`.
 
@@ -251,7 +251,7 @@ A segment is a **static named list**. There is no rule language: membership live
 | `GET /campaign-segments/:id` | |
 | `POST /campaign-segments` | `{name, description?, tags?}`. Name trimmed, unique, case-insensitive (409 `CampaignSegmentNameExistsError`) |
 | `PUT /campaign-segments/:id` | **Always send `name`**: the update body does not require it, and an omitted `name` is removed from the record. An omitted `description` is removed |
-| `DELETE /campaign-segments/:id` | 409 while a campaign or a chat app auto-attach list names it. Removes the membership from every visitor first |
+| `delete /campaign-segments/:id` | 409 while a campaign or a chat app auto-attach list names it. Removes the membership from every visitor first |
 
 **Guidance:** create one segment per audience you will target, named for the audience rather than the campaign. Several campaigns can share one segment. A test visitor must be a member before a segment-targeted campaign reaches it.
 
@@ -276,11 +276,11 @@ A visitor record (`/campaign-visitors`) is the per-person anchor for segment mem
 | `PUT /campaign-visitors/:id` | `{email?, fullName?, segmentIds}`. `segmentIds` is the **complete desired** membership set and is **required**. At most 50 additions per save. Unknown ids are rejected. `email`/`fullName` on an anonymous visitor: 400 `VisitorIdentityNotEditableError` |
 | `POST /campaign-visitors/bulk/segments` | `{visitorIds[1..500], segmentIds[1..50], op:"add"\|"remove"}` → `{matchedVisitors, modifiedVisitors}` |
 | `POST /campaign-visitors/bulk/delete` | `{visitorIds[1..500]}` |
-| `DELETE /campaign-visitors/:id` | Also deletes the visitor's campaign and flow progress and bulletin "seen" rows |
+| `delete /campaign-visitors/:id` | Also deletes the visitor's campaign and flow progress and bulletin "seen" rows |
 | `GET /campaign-visitors/:id/progress` | The visitor's **campaign** show records (`kind:"campaign"`): `shows`, `state` (`new`, `seen`, `engaged`, `in_progress`, `completed` or `dismissed`), `dismissedAt`, `completedAt`, `dismisses`, `lastSeenAt`, `focusShows`. Flow records are not returned here |
 | `POST /campaign-visitors/import-preview`, `/import-commit` | CSV import. See OpenAPI |
 
-**Resetting progress for repeat testing.** There is no progress-reset endpoint (**Gap**). To start a test person fresh, `DELETE /campaign-visitors/:id`. That removes their campaign progress, flow progress and seen bulletin entries. On the next widget load the visitor is recreated (if auto-add is on) with the chat app's auto-attach segments only, so re-add any other test segments. Deleting and re-creating the **campaign** also resets show counts and completion for every visitor, but not flow progress. Use a fresh `deviceId` or test user for an untouched anonymous run.
+**Resetting progress for repeat testing.** There is no progress-reset endpoint (**Gap**). To start a test person fresh, `delete /campaign-visitors/:id`. That removes their campaign progress, flow progress and seen bulletin entries. On the next widget load the visitor is recreated (if auto-add is on) with the chat app's auto-attach segments only, so re-add any other test segments. Deleting and re-creating the **campaign** also resets show counts and completion for every visitor, but not flow progress. Use a fresh `deviceId` or test user for an untouched anonymous run.
 
 ## Bulletin entries
 
@@ -301,7 +301,7 @@ An entry is one dated notice, delivered by the bulletin campaigns it names.
 | `GET /bulletin-entries?campaignId&includeArchived=true` | Sorted by `publishedAt` desc. Archived entries are excluded by default |
 | `POST /bulletin-entries` | 201 |
 | `PUT /bulletin-entries/:id` | `title`, `body`, `publishedAt` and `campaignIds` required. Omitted `url`, `source`, `externalId` or `archivedAt` is removed (omitting `archivedAt` **un-archives**) |
-| `DELETE /bulletin-entries/:id` | Also deletes the entry's "seen" rows |
+| `delete /bulletin-entries/:id` | Also deletes the entry's "seen" rows |
 
 Delivery per visitor: entries assigned to the campaign, `publishedAt ≤ now`, not archived and not yet seen, newest first, limited by `behavior.backlog`. `sinceFirstVisit` only shows entries published after the visitor's first sighting. The response is capped at 60 000 characters (title + body) across all bulletins on a load. A bulletin with nothing to show is not delivered.
 

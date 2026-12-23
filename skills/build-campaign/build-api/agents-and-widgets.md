@@ -31,7 +31,7 @@ A campaign record has no chat-app or agent field. The **only** link from a campa
 | GET | `/agents/:id` | — | `{ data }` |
 | POST | `/agents` | agent create body | 201 `{ data }` |
 | PUT | `/agents/:id` | full snapshot (see the PUT warning below) | `{ data }` |
-| DELETE | `/agents/:id` | — | `{ success: true }` or 409 |
+| delete | `/agents/:id` | — | `{ success: true }` or 409 |
 | GET | `/agents/:id/validate` | — | `{ valid: true }` when the agent exists. It does not check references |
 
 `_id` is minted by the server from `name` (`<slug>-<6 chars>-<unix seconds>`). Read it from the 201 response. Do not send one.
@@ -134,7 +134,7 @@ Inside a variant, leaving out `modelId`, `beforeTurn` or `outputFormat` clears i
 | GET | `/llm-models/resolved` | **Use this to pick a model.** Merged list of the tenant's models, platform models and built-in defaults, each with `_id`, `name`, `settings`, and `_source` (`tenant` / `platform` / `default`) |
 | GET | `/llm-models/resolved/:id` | One resolved model |
 | GET | `/llm-models` | The tenant's own model records only |
-| POST / PUT / DELETE | `/llm-models[/:id]` | Manage tenant model records (create body `{ name, settings }`; name conflict 409 `LlmModelNameExistsError`). Built-in default ids cannot be deleted |
+| POST / PUT / delete | `/llm-models[/:id]` | Manage tenant model records (create body `{ name, settings }`; name conflict 409 `LlmModelNameExistsError`). Built-in default ids cannot be deleted |
 
 Set `abVariants[].modelId` to an `_id` from `/llm-models/resolved`. Built-in default ids have the form `llm-model-<type>-default`; the chat default is `llm-model-chat-default` ("Chat Default"). With no `modelId`, a chat turn runs on the chat default. A model a variant names cannot be deleted while an agent references it.
 
@@ -147,8 +147,8 @@ Set `abVariants[].modelId` to an `_id` from `/llm-models/resolved`. Built-in def
 | GET | `/chat-apps` | — | list (the list item omits `fab`) |
 | GET | `/chat-apps/:id` | — | `{ data }` including `key` and `production` |
 | POST | `/chat-apps` | create body | 201 `{ data }`; `key` is minted for `widget` (`wk_…`) and `api` (`ak_…`) |
-| PUT | `/chat-apps/:id` | full snapshot; send the stored `type` — the route does not refuse another one and would store the record as that type | `{ data }` |
-| DELETE | `/chat-apps/:id` | — | `{ success: true }` or 409 |
+| PUT | `/chat-apps/:id` | full snapshot; send the stored `type` — the route does not refuse another one and would save the record as that type | `{ data }` |
+| delete | `/chat-apps/:id` | — | `{ success: true }` or 409 |
 
 `key` and `production` are server-managed. Neither can be sent: the create and update schemas drop them.
 
@@ -286,14 +286,14 @@ that code on the chat app's page, and the user or their developer copies it from
 
 ## Key aliases: `/key-aliases`
 
-A key alias is a second, stable embed key that points at a chat app and can be re-pointed without changing the page's snippet.
+A key alias is a second, stable embed key that points at a chat app and can be re-pointed without changing the page's embed code.
 
 | Method | Path | Body | Notes |
 |---|---|---|---|
 | POST | `/key-aliases` | `{ name, type: "widget" \| "api", targetChatAppId, description? }` | Mints `key` (`wk_` / `ak_`). `type` must equal the target chat app's type |
 | PUT | `/key-aliases/:id` | `{ name?, description?, targetChatAppId }` (`targetChatAppId` required) | A new `targetChatAppId` re-points the key |
 | POST | `/key-aliases/:id/unassign` | — | Parks the alias: the key stays registered but resolves to nothing |
-| DELETE | `/key-aliases/:id` | — | Unregisters the key |
+| delete | `/key-aliases/:id` | — | Unregisters the key |
 
 Example (schema-validated): `{ "name": "Test site embed", "type": "widget", "targetChatAppId": "<chatAppId>" }`.
 

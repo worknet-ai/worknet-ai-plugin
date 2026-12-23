@@ -98,7 +98,7 @@ Do not tell the agent to click, type or submit on the page. Its page tools are l
 An API call alone cannot make a campaign appear. Delivery happens when the widget loads in a browser on a page that embeds it. The API lets you prepare the visitor and read the results.
 
 1. **Make the visitor eligible.** The chat app lists the campaign and supports the visitor kind (`anonymousVisitors.supported: true` for a plain browser). The campaign is `enabled`, inside its `startAt`/`endAt` window, and the visitor is in one of its `segmentIds`, if there are any. The page path matches `includePagesGlobs`, and the type-specific condition holds ([eligibility](campaigns.md#eligibility-at-runtime)).
-2. **Optional, to target a segment before the first visit:** pick a UUID as the device id. `POST /campaign-visitors` with `{ "type": "anonymous", "deviceId": "<uuid>" }`, then add the segment ([visitors](campaigns.md#visitors-and-progress)). In the test browser, set the UUID as the `__worknet_cid` cookie (host-only, `Path=/`) on the test page's host before the widget script runs; setting the same value in the page origin's localStorage under `__worknet_cid` as well is harmless. The widget reads the cookie first and localStorage second: either one alone selects the planted visitor, and the widget copies it into the other store. If the two disagree, the cookie wins and the other id is left in place, never reconciled. Cookies ignore the port, so a cookie set on one port of a host also reaches that host's other ports in that browser; localStorage is per origin. Exercised end to end once on a local test stage: a planted visitor in a segment saw that segment's campaign; a device with no visitor record got a new anonymous visitor with no segments.
+2. **Optional, to target a segment before the first visit:** pick a UUID as the device id. `POST /campaign-visitors` with `{ "type": "anonymous", "deviceId": "<uuid>" }`, then add the segment ([visitors](campaigns.md#visitors-and-progress)). In the test browser, set the UUID as the `__worknet_cid` cookie (host-only, `Path=/`) on the test page's host before the widget script runs; setting the same value in the page origin's localStorage under `__worknet_cid` as well is harmless. The widget reads the cookie first and localStorage second: either one alone selects the planted visitor, and the widget copies it into the other one. If the two disagree, the cookie wins and the other id is left in place, never reconciled. Cookies ignore the port, so a cookie set on one port of a host also reaches that host's other ports in that browser; localStorage is per origin. Exercised end to end once on a local test stage: a planted visitor in a segment saw that segment's campaign; a device with no visitor record got a new anonymous visitor with no segments.
 3. **Load the page** in a fresh browser profile. The widget gets its campaign set and their openings once, when it loads on the page. In-page navigation only re-checks that set locally. So a page that is already open does not pick up a newly attached campaign or a changed opening: reload it. The agent's view is different. It re-reads the delivered campaigns' content, flows and steps on every chat turn, so a flow or step edit reaches the agent's next turn even on an open page. In one local-stage observation, an already-open page did not pick up other chat-app settings either, such as the window or the auth variants. Reload after any chat-app change.
 4. **Observe** through the API:
 
@@ -149,19 +149,19 @@ Changing `type` on a campaign is refused (`CampaignTypeImmutableError`). A chat 
 
 There is no progress-reset endpoint. Choose one:
 
-- `DELETE /campaign-visitors/:visitorId`. This deletes the visitor and all of its campaign progress, flow progress and bulletin "seen" rows. The next page load with the same device id creates a fresh visitor, if that kind is supported. Segment memberships you added by hand are lost, so add them again.
+- `delete /campaign-visitors/:visitorId`. This deletes the visitor and all of its campaign progress, flow progress and bulletin "seen" rows. The next page load with the same device id creates a fresh visitor, if that kind is supported. Segment memberships you added by hand are lost, so add them again.
 - Use a new device id: a fresh browser profile, or clear the `__worknet_cid` cookie and localStorage. The old visitor row stays behind.
 
 ## Remove test configuration
 
 Delete in reverse dependency order, using the ids you recorded:
 
-1. `DELETE /key-aliases/:id` for any aliases you created
-2. `DELETE /chat-apps/<chat app id>`. This unregisters the widget key at once.
-3. `DELETE /campaign-visitors/:id` for test visitors (optional)
-4. `DELETE /campaigns/<campaign id>`. This also purges the campaign's show progress for every visitor and removes the campaign from bulletin entries.
-5. `DELETE /campaign-segments/:id`, `/campaign-flows/:id`, `/campaign-layouts/:id`, `/themes/:id` (yours only)
-6. `DELETE /agents/<agent id>`
+1. `delete /key-aliases/:id` for any aliases you created
+2. `delete /chat-apps/<chat app id>`. This unregisters the widget key at once.
+3. `delete /campaign-visitors/:id` for test visitors (optional)
+4. `delete /campaigns/<campaign id>`. This also purges the campaign's show progress for every visitor and removes the campaign from bulletin entries.
+5. `delete /campaign-segments/:id`, `/campaign-flows/:id`, `/campaign-layouts/:id`, `/themes/:id` (yours only)
+6. `delete /agents/<agent id>`
 7. Capabilities you created: skills, prompts, tools, MCP servers, knowledge sources, data bags, authenticators, secrets
 
 A 409 `EntityInUseError` names the records that still reference the target in `dependents`. If a dependent is yours, delete it first. If it is not yours, stop: something else now uses your record, and the user must decide. The full blocker matrix is in [reference integrity and deletion order](api-conventions.md#reference-integrity-and-deletion-order).

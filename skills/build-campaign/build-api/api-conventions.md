@@ -69,9 +69,9 @@ Route-specific filters:
 | Entity | Mechanism | Default list behaviour |
 |---|---|---|
 | Bulletin entry | `archivedAt` timestamp on the record | Hidden. Pass `includeArchived=true` to see archived entries. |
-| Data bag | `DELETE /data-bags/:id` is a soft delete. `DELETE /data-bags/:id/hard` removes it. | Soft-deleted bags are hidden. Pass `includeDeleted=true` to see them. |
-| API key | `DELETE /api-keys/:id` revokes it by setting `revokedAt`. | Revoked keys are hidden. |
-| Everything else | `DELETE` removes the record permanently. | Not applicable. |
+| Data bag | `delete /data-bags/:id` is a soft delete. `delete /data-bags/:id/hard` removes it. | Soft-deleted bags are hidden. Pass `includeDeleted=true` to see them. |
+| API key | `delete /api-keys/:id` revokes it by setting `revokedAt`. | Revoked keys are hidden. |
+| Everything else | `delete` removes the record permanently. | Not applicable. |
 
 ## Validation errors (400)
 
@@ -102,7 +102,7 @@ Other 400s carry a `code`:
 
 ## Requests without a body (415)
 
-For a call that takes no body, such as a `DELETE` or a `POST /knowledge-sources/:id/sync`, the
+For a call that takes no body, such as a `delete` or a `POST /knowledge-sources/:id/sync`, the
 recommended form is **no body and no `Content-Type` header**. Leaving out
 `Content-Type: application/json` covers the 400 above, but a client handed an empty payload may
 still add a content type of its own. A body sent as `application/x-www-form-urlencoded`, the type
@@ -112,19 +112,19 @@ such clients add, answers 415 before the route runs, with no `code`:
 { "message": "Unsupported Media Type", "requestId": "…" }
 ```
 
-Through the Worknet connection, send a `DELETE` with no body.
+Through the Worknet connection, send a `delete` with no body.
 
 Read the answer before you assume the record is gone. `200 {"success": true}` means it was
 deleted. `404` with `EntityNotFoundError` means the call reached the route and no record has that
 id: nothing was deleted (see [Not found](#not-found-404)). A `415` means the route never ran.
 
 `{}` sent with `Content-Type: application/json` is also accepted by
-`POST /knowledge-sources/:id/user-uploads/index` and by `DELETE` on `/chat-apps/:id`,
+`POST /knowledge-sources/:id/user-uploads/index` and by `delete` on `/chat-apps/:id`,
 `/campaign-visitors/:id`, `/campaigns/:id`, `/campaign-segments/:id`, `/campaign-flows/:id`,
 `/agents/:id` and `/knowledge-sources/:id`: none of these routes declares a body in its schema,
 and none of their handlers reads one. That holds for these eight routes only; for any other route,
 check its documented body before relying on it. A route that declares a JSON body, such as
-`DELETE /knowledge-sources/:id/user-uploads`, still takes its documented payload as JSON.
+`delete /knowledge-sources/:id/user-uploads`, still takes its documented payload as JSON.
 
 ## Not found (404)
 
@@ -180,7 +180,7 @@ Slack channel or a Zendesk/Salesforce entity already used by another chat app.
 - `dependents` lists up to 50 referrers, ordered by type.
 - When a type has more than 50 referrers, `dependentsTotal` becomes a floor, and the body adds
   `dependentsPerTypeCap: 50`.
-- The OpenAPI document does not declare `409` on DELETE routes, but they return it.
+- The OpenAPI document does not declare `409` on delete routes, but they return it.
 
 ## Reference integrity and deletion order
 
@@ -365,7 +365,7 @@ What a repeated call can do:
 | `POST` on a type with unique names | Answers `409 …NameExistsError`. That proves only that **a record with that name exists**. It does not prove the record is yours, or that it holds the configuration you sent. Someone else may own it, or your first attempt may have landed with other content. Read it before using it |
 | `PUT` (snapshot) | Writes your body again. If anyone changed the record in between (the admin UI, another agent, the customer), **a replay overwrites their change**. There is no version check. Read the record first, and merge any intervening change before you PUT |
 | `PATCH` | Writes the keys you send again, with the same risk of overwriting intervening edits. It also repeats the side effects in the table above: a prompt PATCH with changed `content` appends another version, and a data bag PATCH without `usageVariants` mints yet another default variant |
-| `DELETE` | Answers `404` if the first attempt succeeded. A 404 means the record is gone, not that the delete's sweeps completed |
+| `delete` | Answers `404` if the first attempt succeeded. A 404 means the record is gone, not that the delete's sweeps completed |
 | Calls with side effects (`/sync`, `/discover`, `/run`, `/rotate`, key-alias re-point or unassign) | Each repetition repeats the side effect: another sync job, another discovery, another run, another new key. Check that route's behaviour on its entity page before you repeat it |
 
 Keep each created `_id` as you go, so that recovery is a matter of comparing your list against
@@ -386,7 +386,7 @@ the same schemas the server validates with. It needs no token.
 - Create and update bodies are the exact accepted shapes. Use them for large schemas such as
   campaigns and agents instead of copying from prose.
 - It does not tell you about reference asserts, PUT clearing rules, delete blockers (`409` is
-  missing on DELETE), or what a field means at runtime. Those are on these pages.
+  missing on delete), or what a field means at runtime. Those are on these pages.
 - A few GET responses (workflow runs) have no response schema.
 
 ## Rate limits
@@ -405,7 +405,6 @@ the same schemas the server validates with. It needs no token.
 |---|---|
 | `GET /stats` | Counts per entity kind (chat apps, campaigns, agents, skills, prompts, tools, MCP servers, authenticators, knowledge sources, data bags, themes, media assets, workflows, playbooks), plus a `health` block. Use it as a quick "is this tenant empty?" check. |
 | `GET /me` | Covered above. |
-| `GET /public/meta` | `{ stage, version }` of the server. It needs no token. Quote it in bug reports. |
 
 ## Open issues
 

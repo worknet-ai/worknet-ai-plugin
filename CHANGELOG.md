@@ -1,6 +1,6 @@
 # Changelog
 
-## worknet-campaigns 0.1.6 (directory edition)
+## worknet-campaigns 0.1.6 and 0.1.7 (directory edition)
 
 - Plainer wording in the build reference. Nothing the plugin does changed.
 

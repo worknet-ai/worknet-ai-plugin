@@ -27,7 +27,7 @@ A knowledge source is content the agent can search. Attaching one gives the agen
 | GET | `/knowledge-sources/:id` | same enrichment — **this is the sync status read** |
 | POST | `/knowledge-sources` | create; does **not** start a sync |
 | PUT | `/knowledge-sources/:id` | full snapshot; `sourceType` and `visibilityVariants` required |
-| DELETE | `/knowledge-sources/:id` | 409 while an agent references it; also deletes its vectors, its data collection and (uploads) its files |
+| delete | `/knowledge-sources/:id` | 409 while an agent references it; also deletes its vectors, its data collection and (uploads) its files |
 | POST | `/knowledge-sources/:id/sync` | start a sync: `{ data: { status: "started" \| "already_running" } }` |
 | GET | `/knowledge-sources/:id/sync-history` | paginated job executions, newest first |
 | GET | `/knowledge-sources/:id/pages` | website-crawl, confluence, generic: indexed pages (`search`, `page`, `limit`) |
@@ -35,7 +35,7 @@ A knowledge source is content the agent can search. Attaching one gives the agen
 | GET | `/knowledge-sources/:id/articles`, `/articles/:articleId` | slack, hubspot |
 | GET | `/knowledge-sources/:id/user-uploads` | uploads: `[{ filename, size, lastModified, status: "indexed" \| "uploaded" }]` |
 | GET | `/knowledge-sources/:id/user-uploads/:filename` | uploads: one file's extracted text (404 until indexed) |
-| DELETE | `/knowledge-sources/:id/user-uploads` | uploads: `{ filenames: [...] }` removes files and their vectors |
+| delete | `/knowledge-sources/:id/user-uploads` | uploads: `{ filenames: [...] }` removes files and their vectors |
 | POST | `/knowledge-sources/:id/user-uploads/index` | uploads: start indexing |
 | POST | `/knowledge-sources/:id/synthesize` | test a search: `{ query, topK?, minScore?, expansionPercent?, compressionMode?, maxChars?, model? }` → `{ data: { query, bestScore?, config, matches, trace } }`. The synthesized answer is at `data.trace.synthesize.answer`; with no matches, `trace.synthesize.ran` is `false`, `answer` is `""` and `bestScore` is absent (still 200) |
 | GET | `/knowledge-sources/:id/rag-studio-config` | the effective retrieval settings for this source |
@@ -107,7 +107,7 @@ An agent variant whose `knowledgeSourceRefs` names the source. Delete removes ve
 
 ## Data bags: `/data-bags`
 
-A data bag is a typed record store an agent can read and write during a conversation. Records outlive the conversation until their TTL ends.
+A data bag is a typed set of records an agent can read and write during a conversation. Records outlive the conversation until their TTL ends.
 
 ### Endpoints
 
@@ -117,8 +117,8 @@ A data bag is a typed record store an agent can read and write during a conversa
 | GET | `/data-bags/:id` | `{ data }` |
 | POST | `/data-bags` | 201 `{ data, indexes }` — indexes are built on create |
 | PATCH | `/data-bags/:id` | merge of `name`, `description`, `valueSchema`, `ttlDays`, `usageVariants`, `clearTtl: true`. **Omitting `usageVariants` replaces them with a new default variant**: always resend them with their ids. `?dryRun=true` simulates. A schema change that existing records violate is 400 `{ ok: false, code, violations }` |
-| DELETE | `/data-bags/:id` | soft delete; 409 while an agent references it |
-| DELETE | `/data-bags/:id/hard` | only after a soft delete and 7 days |
+| delete | `/data-bags/:id` | soft delete; 409 while an agent references it |
+| delete | `/data-bags/:id/hard` | only after a soft delete and 7 days |
 | GET / POST | `/data-bags/:id/indexes`, `/indexes/apply` | read / re-apply indexes |
 | GET | `/data-bags/:id/records` | paginated `{ recordId, value, system }`; partition filters `partitionUser`, `partitionDevice`, `partitionThread`, `partitionAgent`, `partitionInvokerType` + `partitionInvokerId` |
 | POST | `/data-bags/:id/records` | `{ value, partition? }` upsert; 201 inserted, 200 replaced. On a partitioned bag `partition` is required (400 `BagPartitionRequiredError`) |
