@@ -18,6 +18,7 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
   guide yourself: ask the user to walk through it and tell you what they see at each step, read what happened
   through the connection, and report the run as checked by the user, not by you.
 - The Worknet connection (`api_request`), to read what happened.
+- `build-api/…` names a page of the build reference that comes with the `build-campaign` skill, in its `build-api` folder.
 
 ## Run it
 

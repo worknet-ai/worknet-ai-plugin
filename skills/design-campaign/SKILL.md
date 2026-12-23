@@ -5,7 +5,7 @@ description: Turn confirmed requirements (with any recording walkthrough, docs o
 
 # Design a campaign
 
-The design is the hand-off to whoever builds the campaign: an agent using the Worknet build docs and admin MCP, or a
+The design is the hand-off to whoever builds the campaign: an agent using the Worknet build docs and the Worknet connection, or a
 person. It says **what** to build and **where on the page**, in plain words. It does not contain API bodies; the
 builder turns it into records and checks every selector, trigger and check on the real app.
 
@@ -54,8 +54,8 @@ Rules for these fields:
   task succeeded. "Done when" names the app's own result. A URL alone does not prove a save, for example. When
   "Done when" asks for more than the trigger, write "the guide checks the page" in the step, so the builder makes
   it a step the campaign agent judges and not one the trigger finishes on its own.
-- **Check every event in the build docs.** Before you hand the design on, look up each "Check when" event in the
-  build docs (`https://platform.worknet.ai/docs/build-api/campaigns`, "Card content and actions": what a step can
+- **Check every event in the build docs.** The build docs are the reference: `build-api/…` names a page of the build reference that comes with the `build-campaign` skill, in its `build-api` folder. Before you hand the design on, look up each "Check when" event in the
+  build docs (`build-api/campaigns`, "Card content and actions": what a step can
   watch on an element or a URL, and which buttons a card can have). Mark it `available` with the page and section
   that show Worknet offers it, or `proposed` with what the docs lack. Do not leave an event unchecked. A recording
   or the customer asking for it does not show that a trigger exists.
