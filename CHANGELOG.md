@@ -1,5 +1,9 @@
 # Changelog
 
+## worknet-campaigns 0.1.6 (directory edition)
+
+- Plainer wording in the build reference. Nothing the plugin does changed.
+
 ## worknet-campaigns 0.1.5 (directory edition)
 
 - **The build reference comes with the plugin.** Claude reads Worknet's build reference from the plugin itself and

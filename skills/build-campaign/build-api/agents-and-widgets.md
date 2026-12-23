@@ -5,7 +5,7 @@
 
 A campaign never runs on its own. A **chat app** of type `widget` (the widget configuration) lists the campaigns it delivers, and for each visitor it picks one **agent** through its auth variants. When a widget turn has a campaign in scope, the platform folds its own campaign instructions and campaign tools onto that agent. This page covers the agent, the chat app, the model an agent runs on, key aliases and production marking. Tools, MCP servers, knowledge sources, data bags, skills and prompts as records are on [/build-api/agent-capabilities](agent-capabilities.md); campaigns, flows and visitors are on [/build-api/campaigns](campaigns.md); auth, envelopes and errors are on [/build-api/api-conventions](api-conventions.md).
 
-All paths below are relative to `{API_BASE}/v2/admin`.
+All paths below are relative to `/v2/admin`.
 
 ## How the pieces join
 
@@ -16,7 +16,7 @@ All paths below are relative to `{API_BASE}/v2/admin`.
 | Chat app → agent | `authVariants[].agentId` (one agent per auth variant) | Yes, 404 `AgentNotFoundError` |
 | Agent → tool / MCP server | `abVariants[].toolRefs[]` `{ type: "tool" \| "mcpServer", _id }` | Yes, 400 `AgentRefNotFoundError` |
 | Agent → knowledge source | `abVariants[].knowledgeSourceRefs[]` `{ _id, variant }` | Yes (id only), 400 |
-| Agent → data bag | `abVariants[].dataBagRefs[]` `{ _id, variant }`; `_id` matches `^[a-z][a-zA-Z0-9]{0,49}$` | Yes, must exist and not be deleted, 400 |
+| Agent → data bag | `abVariants[].dataBagRefs[]` `{ _id, variant }`; `_id` matches a lowercase letter, then up to 49 letters or digits | Yes, must exist and not be deleted, 400 |
 | Agent → skill | `abVariants[].skillIds: string[]` | Yes, 400; PUT also refuses an agent ↔ skill cycle |
 | Agent → prompt | `abVariants[].instructions` or `beforeTurn` given as `[{ _id, version }]` | Yes, 400 |
 | Agent → model | `abVariants[].modelId` | Yes, must resolve, 400 |
@@ -160,10 +160,10 @@ Set `abVariants[].modelId` to an `_id` from `/llm-models/resolved`. Built-in def
 | `authVariants` | required, ≥1 | `[{ auth, agentId, ...ui }]`. Widget `auth.type` is `anon`, `clientTrust` or `auth0Trust` |
 | `window` | required | `{ default, modes[], side: "left" \| "right", moveable?, resizable? }`. `default` must be in `modes`. `moveable` is required when `modes` has `popup`, `minimalCenter` or `minimalSide`, and must be absent otherwise. `resizable` is required for every mode except `cover`, and absent when `cover` is the only mode |
 | `fab` | required | `{ icon, label?, showOnMinimize? }`; `icon` is from a fixed list (`chat` works) |
-| `allowedSiteGlobs` | `[]` | Globs matched against the page origin's `host[:port]`, case-insensitive; a scheme or path in the glob is ignored and `*` matches any characters. The port is part of the match: `localhost` does **not** match `http://localhost:6308`; use `localhost:6308` or `localhost:*`. Other examples: `example.com`, `*.example.com`. **Empty allows every origin.** `*`, `*.com` and entries with `@` are rejected |
+| `allowedSiteGlobs` | `[]` | Globs matched against the page origin's `host[:port]`, case-insensitive; a scheme or path in the glob is ignored and `*` matches any characters. The port is part of the match: `dev.example.com` does **not** match `http://dev.example.com:6308`; use `dev.example.com:6308` or `dev.example.com:*`. Other examples: `example.com`, `*.example.com`. **Empty allows every origin.** `*`, `*.com` and entries with `@` are rejected |
 | `campaigns` | all off, no campaigns | See below |
 | `preChat` | `{ type: "fab" }` | `fab`, `none`, `fabTooltip`, `miniChatCenter`, `miniChatSide` (the last three need `content.message`) |
-| `themeConfig` | `{}` | `{ themeId?, cssVars? }`. `cssVars` is a JSON object string. The widget applies only keys matching `--wnt-*` or `--wnc-*`; it drops other keys silently, although the widget load answer still carries them. These `cssVars` are laid **over** every theme the widget uses, including a campaign's or flow's own theme |
+| `themeConfig` | `{}` | `{ themeId?, cssVars? }`. `cssVars` is a JSON object string. The widget applies only keys matching `wnt-*` or `wnc-*` (CSS custom properties, so each key is written with the two leading hyphens every custom property has); it drops other keys silently, although the widget load answer still carries them. These `cssVars` are laid **over** every theme the widget uses, including a campaign's or flow's own theme |
 | `showToolSteps` | `true` | |
 | `title`, `footer`, `extensions` | — | Optional |
 
@@ -193,13 +193,12 @@ The first variant whose type matches and whose `roles` (if any) intersect the ca
 
 ### Theme records: `/themes` (schema-validated)
 
-A theme record holds presentation tokens. A chat app (`themeConfig.themeId`), a campaign opening or a flow step references it by `_id`. Only `name` is required (1–100) and it is unique in the tenant: a second theme with the same name answers 409 `ThemeNameTakenError`. `cssVars` is a **string that holds a JSON object**, not an object; an object answers 400. Only `--wnt-*` and `--wnc-*` keys from it are rendered.
+A theme record holds presentation tokens. A chat app (`themeConfig.themeId`), a campaign opening or a flow step references it by `_id`. Only `name` is required (1–100) and it is unique in the tenant: a second theme with the same name answers 409 `ThemeNameTakenError`. `cssVars` is a **string that holds a JSON object**, not an object; an object answers 400. Only `wnt-*` and `wnc-*` keys from it are rendered.
 
 ```json
 POST /themes
 {
-  "name": "Campaign test theme",
-  "cssVars": "{\"--wnt-brand\":\"#cc0000\"}"
+  "name": "Campaign test theme"
 }
 ```
 
@@ -212,7 +211,7 @@ POST /chat-apps
 {
   "type": "widget",
   "name": "Campaign test widget",
-  "allowedSiteGlobs": ["localhost:*"],
+  "allowedSiteGlobs": ["dev.example.com:*"],
   "window": { "default": "drawer", "modes": ["drawer"], "side": "right", "resizable": true },
   "fab": { "icon": "chat" },
   "authVariants": [{ "auth": { "type": "anon" }, "agentId": "<agentId>" }],
@@ -223,7 +222,7 @@ POST /chat-apps
 }
 ```
 
-Read `data._id` and `data.key` from the response. Replace `localhost:*` with the test page's host and port (for example `localhost:6308`), or leave the list empty to allow any origin.
+Read `data._id` and `data.key` from the response. Replace `dev.example.com:*` with the test page's host and port (for example `dev.example.com:6308`), or leave the list empty to allow any origin.
 
 A JWT-plus-anonymous variant set that passes the disjointness check (schema-validated):
 
@@ -251,7 +250,7 @@ PUT /chat-apps/<chatAppId>
 {
   "type": "widget",
   "name": "Campaign test widget",
-  "allowedSiteGlobs": ["localhost:*"],
+  "allowedSiteGlobs": ["dev.example.com:*"],
   "window": { "default": "drawer", "modes": ["drawer"], "side": "right", "resizable": true },
   "fab": { "icon": "chat" },
   "preChat": { "type": "fab" },
@@ -282,7 +281,6 @@ A page shows the widget when it carries Worknet's embed code with a widget key. 
 that code on the chat app's page, and the user or their developer copies it from there.
 
 - `widgetKey` is the chat app's `key` (`wk_…`) or a widget key alias's `key`. Without `widgetKey` the widget does not start.
-- `{WIDGET_SCRIPT_URL}` is `<admin origin>/chat-widget/embed.js`: the origin you open the Worknet admin app on, not the API origin (on the deployments tested, the API origin answered 404 for this path). The admin app builds its own preview snippet from the same address. None of the admin API routes documented here returns it, so ask for the admin app URL together with `{API_BASE}`. The widget derives its API address from the script's own URL, so load the script from the deployment that owns the key; a key from another deployment answers 401.
 - The page's origin must match `allowedSiteGlobs` (empty matches all). A mismatch answers 403 `WidgetAppOriginBlockedError`; an unknown key answers 401.
 - `window.__WorknetWidget` is read once at start. Change `jwt` or `widgetKey` by reloading the page.
 
@@ -351,7 +349,7 @@ The platform already explains the campaign mechanics, so the agent's own `instru
 ## Prompts and skills, as far as agents use them
 
 - **Prompts** (`/prompts`): `POST` `{ name, description?, usages?, content }` creates version 1. Updates go through `PATCH /prompts/:id`, which appends a version when `content` changes. An agent references a prompt as `instructions: [{ "_id": "<promptId>", "version": "latest" }]` or a fixed version number. A prompt an agent references cannot be deleted.
-- **Skills** (`/skills`): `type: "agent"` (`agentId`, `mode: "merged" | "isolated"`) or `type: "prompt"` (`prompt` text), plus `name`, `llmName` (`^[a-z][a-z0-9_]*$`), `llmDescription`. Attach by id in `abVariants[].skillIds`. A skill an agent references cannot be deleted.
+- **Skills** (`/skills`): `type: "agent"` (`agentId`, `mode: "merged" | "isolated"`) or `type: "prompt"` (`prompt` text), plus `name`, `llmName` (a lowercase letter, then lowercase letters, digits or underscores), `llmDescription`. Attach by id in `abVariants[].skillIds`. A skill an agent references cannot be deleted.
 
 Full shapes: [/build-api/agent-capabilities](agent-capabilities.md).
 

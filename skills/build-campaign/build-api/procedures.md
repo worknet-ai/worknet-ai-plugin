@@ -3,7 +3,7 @@
 > Reference that comes with the Worknet Campaigns plugin. In this plugin every call goes through the Worknet
 > connection, signed in as the user: never ask for, read or send a token or a key yourself.
 
-Each procedure lists its goal, prerequisites, the calls in order, and how IDs from one response feed the next call. It also covers how to check the result and how to recover when only part of the work landed. Paths are relative to `{API_BASE}/v2/admin`. Every call goes through the Worknet connection (see [API conventions](api-conventions.md#base-path-auth-and-tenant)).
+Each procedure lists its goal, prerequisites, the calls in order, and how IDs from one response feed the next call. It also covers how to check the result and how to recover when only part of the work landed. Paths are relative to `/v2/admin`. Every call goes through the Worknet connection (see [API conventions](api-conventions.md#base-path-auth-and-tenant)).
 
 The request bodies are the schema-validated examples on the entity pages; this page links to them rather than repeating them. **None of these procedures has been run end to end against a live deployment.** Each step is grounded in the code. Where the code leaves an outcome open, the step says what to observe.
 
@@ -49,21 +49,21 @@ Every type is delivered by a `widget` chat app. A flow is **guidance for the age
 
 **Goal:** a checklist campaign that an anonymous visitor sees on a test page and works through with the agent.
 
-**Prerequisites:** the Worknet connection, signed in. A test page you control whose host you can put in `allowedSiteGlobs`, or `localhost`. A browser, either your own automation or a person, to load that page.
+**Prerequisites:** the Worknet connection, signed in. A test page you control whose host you can put in `allowedSiteGlobs`. A browser, either your own automation or a person, to load that page.
 
 | # | Call | Body | Keep from the response |
 |---|---|---|---|
 | 1 | `GET /llm-models/resolved` (optional) | — | a model `_id`, only if you don't want the tenant default |
-| 2 | `POST /agents` | [minimal agent](agents-and-widgets.md#agent-create-minimal-for-a-campaign-test-widget-schema-validated). Write the instructions using [the instructions section](#write-the-campaign-agent-s-instructions) | `AGENT_ID = data._id` |
-| 3 | `POST /campaign-segments` (optional, for targeting) | `{ "name": "…" }` | `SEGMENT_ID` |
-| 4 | `POST /campaign-flows` | [flow example](campaigns.md#minimal-end-to-end-example-checklist-campaign-flow) | `FLOW_ID = data._id` |
-| 5 | `POST /campaigns` | [checklist example](campaigns.md#minimal-end-to-end-example-checklist-campaign-flow) with `opening.checklistCard.rows[0].flowId = FLOW_ID` | `CAMPAIGN_ID` |
-| 6 | `POST /chat-apps` | [test widget](agents-and-widgets.md#chat-app-create-campaign-test-widget-schema-validated) with `authVariants[0].agentId = AGENT_ID`, `campaigns.campaignIds = [CAMPAIGN_ID]`, `campaigns.anonymousVisitors.supported = true`. For testing, also set `campaigns.delivery.minGapBetweenFocusMs = 0` | `CHAT_APP_ID`, `WIDGET_KEY = data.key` |
-| 7 | — | Embed `WIDGET_KEY` on the test page ([embed contract](agents-and-widgets.md#loading-a-widget-on-a-test-page)) | — |
+| 2 | `POST /agents` | [minimal agent](agents-and-widgets.md#agent-create-minimal-for-a-campaign-test-widget-schema-validated). Write the instructions using [the instructions section](#write-the-campaign-agent-s-instructions) | the agent id (`data._id`) |
+| 3 | `POST /campaign-segments` (optional, for targeting) | `{ "name": "…" }` | `segment id` |
+| 4 | `POST /campaign-flows` | [flow example](campaigns.md#minimal-end-to-end-example-checklist-campaign-flow) | the flow id (`data._id`) |
+| 5 | `POST /campaigns` | [checklist example](campaigns.md#minimal-end-to-end-example-checklist-campaign-flow) with `opening.checklistCard.rows[0].flowId = flow id` | `campaign id` |
+| 6 | `POST /chat-apps` | [test widget](agents-and-widgets.md#chat-app-create-campaign-test-widget-schema-validated) with `authVariants[0].agentId = agent id`, `campaigns.campaignIds = [campaign id]`, `campaigns.anonymousVisitors.supported = true`. For testing, also set `campaigns.delivery.minGapBetweenFocusMs = 0` | `chat app id`, the widget key (`data.key`) |
+| 7 | — | The test page carries the widget key ([embed contract](agents-and-widgets.md#loading-a-widget-on-a-test-page)) | — |
 
 Why this order: the flow must exist before the campaign that names it, and the campaign create checks that it does. The agent must exist before the chat app that names it, and the chat app create checks that too. The chat app create does **not** check `campaignIds`. You can therefore create the chat app first and add the campaign later, but adding it later means a full-record PUT of the chat app.
 
-**Expected results.** Each POST answers 201 with `{ data }`. The campaign response includes `usedByChatAppsCount: 0`. A later `GET /campaigns/{CAMPAIGN_ID}` shows `usedByChatAppsCount: 1`.
+**Expected results.** Each POST answers 201 with `{ data }`. The campaign response includes `usedByChatAppsCount: 0`. A later `GET /campaigns/<campaign id>` shows `usedByChatAppsCount: 1`.
 
 **Failure modes:**
 
@@ -75,7 +75,7 @@ Why this order: the flow must exist before the campaign that names it, and the c
 | 400 `UnknownCampaignFlowsError`, `UnknownCampaignSegmentsError`, `UnknownThemesError`, `UnknownCampaignLayoutsError`; 404 `AgentNotFoundError` (chat app); 400 `AgentRefNotFoundError` (agent) | A referenced id doesn't exist | Create the dependency first and check the id you recorded |
 | 409 `…NameExistsError` | A record with that name exists. It may not be yours, and it may not match what you sent | Find it (`GET /search?q=`) and read it. Use it only if its id is in your list of created records **and** its content is what you intended. Otherwise pick another name |
 
-**Recovery after a partial build.** Check each recorded id with `GET /<type>/{id}`. Continue from the first step that has no record. For a step whose outcome was uncertain and that has no recorded id, search for it and compare the whole record before you create it again. Do not re-POST a step whose record exists.
+**Recovery after a partial build.** Check each recorded id with `GET /<type>/:id`. Continue from the first step that has no record. For a step whose outcome was uncertain and that has no recorded id, search for it and compare the whole record before you create it again. Do not re-POST a step whose record exists.
 
 ## Write the campaign agent's instructions
 
@@ -98,15 +98,15 @@ Do not tell the agent to click, type or submit on the page. Its page tools are l
 An API call alone cannot make a campaign appear. Delivery happens when the widget loads in a browser on a page that embeds it. The API lets you prepare the visitor and read the results.
 
 1. **Make the visitor eligible.** The chat app lists the campaign and supports the visitor kind (`anonymousVisitors.supported: true` for a plain browser). The campaign is `enabled`, inside its `startAt`/`endAt` window, and the visitor is in one of its `segmentIds`, if there are any. The page path matches `includePagesGlobs`, and the type-specific condition holds ([eligibility](campaigns.md#eligibility-at-runtime)).
-2. **Optional, to target a segment before the first visit:** pick a UUID as the device id. `POST /campaign-visitors` with `{ "type": "anonymous", "deviceId": "<uuid>" }`, then add the segment ([visitors](campaigns.md#visitors-and-progress)). In the test browser, set the UUID as the `__worknet_cid` cookie (host-only, `Path=/`) on the test page's host before the widget script runs; setting the same value in the page origin's localStorage under `__worknet_cid` as well is harmless. The widget reads the cookie first and localStorage second: either one alone selects the planted visitor, and the widget copies it into the other store. If the two disagree, the cookie wins and the other id is left in place, never reconciled. Cookies ignore the port, so a `localhost` cookie also reaches every other `localhost` page in that browser; localStorage is per origin. Exercised end to end once on a local test stage: a planted visitor in a segment saw that segment's campaign; a device with no visitor record got a new anonymous visitor with no segments.
+2. **Optional, to target a segment before the first visit:** pick a UUID as the device id. `POST /campaign-visitors` with `{ "type": "anonymous", "deviceId": "<uuid>" }`, then add the segment ([visitors](campaigns.md#visitors-and-progress)). In the test browser, set the UUID as the `__worknet_cid` cookie (host-only, `Path=/`) on the test page's host before the widget script runs; setting the same value in the page origin's localStorage under `__worknet_cid` as well is harmless. The widget reads the cookie first and localStorage second: either one alone selects the planted visitor, and the widget copies it into the other store. If the two disagree, the cookie wins and the other id is left in place, never reconciled. Cookies ignore the port, so a cookie set on one port of a host also reaches that host's other ports in that browser; localStorage is per origin. Exercised end to end once on a local test stage: a planted visitor in a segment saw that segment's campaign; a device with no visitor record got a new anonymous visitor with no segments.
 3. **Load the page** in a fresh browser profile. The widget gets its campaign set and their openings once, when it loads on the page. In-page navigation only re-checks that set locally. So a page that is already open does not pick up a newly attached campaign or a changed opening: reload it. The agent's view is different. It re-reads the delivered campaigns' content, flows and steps on every chat turn, so a flow or step edit reaches the agent's next turn even on an open page. In one local-stage observation, an already-open page did not pick up other chat-app settings either, such as the window or the auth variants. Reload after any chat-app change.
 4. **Observe** through the API:
 
 | What | Call |
 |---|---|
 | The visitor record | `GET /campaign-visitors?search=<deviceId or user id>` |
-| Shows, dismisses and completion per campaign | `GET /campaign-visitors/{visitorId}/progress` (campaign rows only; **Gap:** flow progress has no read route) |
-| What the agent said and which tools it called | `GET /analytics/chat-apps/conversations?preset=today` → find the row with your `deviceId`, then `GET /analytics/chat-apps/conversations/{chatId}/messages` |
+| Shows, dismisses and completion per campaign | `GET /campaign-visitors/:visitorId/progress` (campaign rows only; **Gap:** flow progress has no read route) |
+| What the agent said and which tools it called | `GET /analytics/chat-apps/conversations?preset=today` → find the row with your `deviceId`, then `GET /analytics/chat-apps/conversations/:chatId/messages` |
 | Your own configuration writes | `GET /audit-log?userId=<me.userId>` (no before/after values; kept for 30 days) |
 
 **Gap:** no admin route exposes campaign delivery events, server logs or the reason a campaign was not delivered. Note the `x-request-id` of a failing admin call so Worknet staff can find it.
@@ -116,7 +116,7 @@ An API call alone cannot make a campaign appear. Delivery happens when the widge
 Work through this in order and stop at the first item that fails:
 
 1. **No visitor row** after the page load. The chat app does not support that visitor kind, the widget did not load (the page origin is not in `allowedSiteGlobs`, the key is wrong, or the script came from another deployment), or the device id was not UUID-shaped.
-2. **The chat app does not list the campaign.** Check `GET /chat-apps/{id}` → `campaigns.campaignIds`. A chat app PUT that left out `campaigns` resets the list to empty.
+2. **The chat app does not list the campaign.** Check `GET /chat-apps/:id` → `campaigns.campaignIds`. A chat app PUT that left out `campaigns` resets the list to empty.
 3. **The campaign is not live for this visitor.** Look for `enabled: false`, a window that is closed (`endAt` as a date-only value ends at the end of that day in **UTC**), a visitor outside every listed segment, or a progress row with `state: "completed"`, which retires the campaign for that visitor.
 4. **Type condition not met:** a reactive campaign with no trigger that fires on the page, a bulletin with no unseen published entry, hotspots with no rules, or a checklist with every row done.
 5. **Throttled.** `limits.maxShows` is reached, the cooldown is running, or the chat app's `delivery` focus limits apply (by default, 10 minutes between focus shows). For repeat tests set `minGapBetweenFocusMs: 0` on the test chat app, or [reset the visitor](#reset-for-a-repeat-test). A dismissed campaign still waits its dismiss wait (10 minutes when Min gap is 0): to re-test after a dismiss, reset the visitor or set a short campaign cooldown.
@@ -129,8 +129,8 @@ Work through this in order and stop at the first item that fails:
 
 First find the route's update method in [Update method per entity](api-conventions.md#update-method-per-entity). Then:
 
-- **Snapshot PUT routes** (campaigns, flows, layouts, segments, visitors, bulletin entries, chat apps, agents, skills, tools, knowledge sources, MCP servers, themes, key aliases): `GET /<type>/{id}`, change the fields you need in `data`, then PUT the **whole** object back. Unknown keys such as `usedByChatAppsCount` are dropped, so you may leave them in. Do this soon after the GET: there is no version check, so an edit someone makes between your GET and your PUT is overwritten.
-- **PATCH routes** (authenticators, secrets, prompts, data bags, LLM models, workflows): send only the keys you are changing, plus the fields these routes otherwise reset: `usages` on a prompt, `usageVariants` on a data bag, and `version`, `env`, `maxDuration` and `concurrency` on a workflow, all copied from a fresh GET.
+- **Snapshot PUT routes** (campaigns, flows, layouts, segments, visitors, bulletin entries, chat apps, agents, skills, tools, knowledge sources, MCP servers, themes, key aliases): `GET /<type>/:id`, change the fields you need in `data`, then PUT the **whole** object back. Unknown keys such as `usedByChatAppsCount` are dropped, so you may leave them in. Do this soon after the GET: there is no version check, so an edit someone makes between your GET and your PUT is overwritten.
+- **PATCH routes** (authenticators, secrets, prompts, data bags, LLM models, workflows): send only the keys you are changing, plus the fields these routes otherwise reset: `usages` on a prompt, `usageVariants` on a data bag, and `version`, environment, `maxDuration` and `concurrency` on a workflow, all copied from a fresh GET.
 - Then confirm with another GET.
 
 Fields that a snapshot PUT resets or removes when you leave them out:
@@ -149,19 +149,19 @@ Changing `type` on a campaign is refused (`CampaignTypeImmutableError`). A chat 
 
 There is no progress-reset endpoint. Choose one:
 
-- `DELETE /campaign-visitors/{visitorId}`. This deletes the visitor and all of its campaign progress, flow progress and bulletin "seen" rows. The next page load with the same device id creates a fresh visitor, if that kind is supported. Segment memberships you added by hand are lost, so add them again.
+- `DELETE /campaign-visitors/:visitorId`. This deletes the visitor and all of its campaign progress, flow progress and bulletin "seen" rows. The next page load with the same device id creates a fresh visitor, if that kind is supported. Segment memberships you added by hand are lost, so add them again.
 - Use a new device id: a fresh browser profile, or clear the `__worknet_cid` cookie and localStorage. The old visitor row stays behind.
 
 ## Remove test configuration
 
 Delete in reverse dependency order, using the ids you recorded:
 
-1. `DELETE /key-aliases/{id}` for any aliases you created
-2. `DELETE /chat-apps/{CHAT_APP_ID}`. This unregisters the widget key at once.
-3. `DELETE /campaign-visitors/{id}` for test visitors (optional)
-4. `DELETE /campaigns/{CAMPAIGN_ID}`. This also purges the campaign's show progress for every visitor and removes the campaign from bulletin entries.
-5. `DELETE /campaign-segments/{id}`, `/campaign-flows/{id}`, `/campaign-layouts/{id}`, `/themes/{id}` (yours only)
-6. `DELETE /agents/{AGENT_ID}`
+1. `DELETE /key-aliases/:id` for any aliases you created
+2. `DELETE /chat-apps/<chat app id>`. This unregisters the widget key at once.
+3. `DELETE /campaign-visitors/:id` for test visitors (optional)
+4. `DELETE /campaigns/<campaign id>`. This also purges the campaign's show progress for every visitor and removes the campaign from bulletin entries.
+5. `DELETE /campaign-segments/:id`, `/campaign-flows/:id`, `/campaign-layouts/:id`, `/themes/:id` (yours only)
+6. `DELETE /agents/<agent id>`
 7. Capabilities you created: skills, prompts, tools, MCP servers, knowledge sources, data bags, authenticators, secrets
 
 A 409 `EntityInUseError` names the records that still reference the target in `dependents`. If a dependent is yours, delete it first. If it is not yours, stop: something else now uses your record, and the user must decide. The full blocker matrix is in [reference integrity and deletion order](api-conventions.md#reference-integrity-and-deletion-order).
@@ -176,7 +176,7 @@ All of these follow [the checklist build](#build-a-checklist-campaign-with-a-flo
 |---|---|
 | `announcement` | `opening.content` plus the layout. Layout fit applies: a dialog or box takes a title and body. To make the X retire the card, set `behavior.xMeans: "complete"` |
 | `reactive` | Same as announcement, plus non-empty `triggers`. Every PUT must carry `triggers`. The default layout is a callout, which needs a selector `target` and **no title** |
-| `bulletin` | Create the campaign, then `POST /bulletin-entries` with `campaignIds: [CAMPAIGN_ID]` and publish dates. It shows only when the visitor has an unseen, published, unarchived entry. A bulletin entry PUT that leaves out `archivedAt` un-archives the entry |
+| `bulletin` | Create the campaign, then `POST /bulletin-entries` with `campaignIds: [campaign id]` and publish dates. It shows only when the visitor has an unseen, published, unarchived entry. A bulletin entry PUT that leaves out `archivedAt` un-archives the entry |
 | `hotspots` | `opening.rules[]` (at most 50), each with `style`, `target` and `action`. A `flow` action needs the flow to exist first |
 
 ## Attach capabilities to the campaign agent

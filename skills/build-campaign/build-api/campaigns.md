@@ -5,7 +5,7 @@
 
 A **campaign** decides what a visitor is shown on a customer's site, who sees it, on which pages and when. A **chat app** delivers it: the chat app lists the campaign ids it runs, and the widget on the page draws them. The chat app's own **agent** runs the campaign's **flows**. A flow is a set of instructions handed to the agent, not a program the server executes. **Layouts** decide the shape of a card. **Segments** are named lists of visitors that a campaign can target. **Bulletin entries** are dated notices that a bulletin campaign pages through. **Visitor progress** records what each visitor has seen and done.
 
-Every path on this page is relative to `{API_BASE}/v2/admin`. Auth, the error body, list and item envelopes, and PUT-as-snapshot semantics are covered in [API conventions](api-conventions.md). The full request and response schemas are in the OpenAPI document at `{API_BASE}/v2/admin/docs/openapi.json`. This page covers the fields you have to decide on, plus the rules the routes enforce beyond the schema.
+Every path on this page is relative to `/v2/admin`. Auth, the error body, list and item envelopes, and PUT-as-snapshot semantics are covered in [API conventions](api-conventions.md). The full request and response schemas are in the OpenAPI document (served by the admin API under `/docs`). This page covers the fields you have to decide on, plus the rules the routes enforce beyond the schema.
 
 "Schema-validated" on an example means it was parsed by the body schema the route uses. No example was executed against a live server. A schema-valid body can still be refused by the route's own checks, such as reference existence or layout fit. Those checks are listed for each entity.
 
@@ -145,9 +145,9 @@ Other create/update checks, in route order: empty containers, window (`endAt` be
 | Method + path | Body | Success | Notes |
 |---|---|---|---|
 | `GET /campaigns?page&limit` | | `{data, pagination}` sorted by `updatedAt` desc | Each item adds `usedByChatAppsCount` and `usedByBulletinEntriesCount` (unarchived only) |
-| `GET /campaigns/:id` | | `{data}` with the two counts | 404 unknown id |
-| `POST /campaigns` | the type's arm, minus `_id`/timestamps | **201** `{data}` | Runs every check above. 409 on duplicate name |
-| `PUT /campaigns/:id` | `campaignUpdateSchema` | 200 `{data}` | Snapshot replace, see below |
+| `GET /campaigns/:id` | | `{ data }` with the two counts | 404 unknown id |
+| `POST /campaigns` | the type's arm, minus `_id`/timestamps | **201** `{ data }` | Runs every check above. 409 on duplicate name |
+| `PUT /campaigns/:id` | `campaignUpdateSchema` | 200 `{ data }` | Snapshot replace, see below |
 | `DELETE /campaigns/:id` | | `{success:true}` | 409 while a chat app lists it. Removes the id from bulletin entries, then deletes this campaign's show-progress rows (`kind:"campaign"`). Flow progress is kept |
 
 **PUT semantics.** `name`, `type`, `opening` and `behavior` are required, and `reactive` also requires `triggers`. Everything else is optional and behaves like this when omitted:
@@ -176,7 +176,7 @@ A campaign reaches a flow through a checklist row or a `flow` action. The agent'
 | `name` | 1..200, **required**, unique (409 `CampaignFlowNameExistsError`) |
 | `llmDescription` | 1..2000, **required**. What the agent reads to choose and run the flow |
 | `defaultLayoutId` | optional, `banner`\|`box`. Used for steps with no card and for every card of a step-less flow. Absent means the agent picks |
-| `defaultThemeId` | optional. A step card uses its own `card.themeId`, else this, else the chat app's theme. Themes do not stack: the one chosen theme is used, and the chat app's own `themeConfig.cssVars` are laid over it (they win on any key both set). Observed once on a local test stage for a campaign opening: the card rendered the opening theme's `--wnt-brand` and the chat app's `--wnt-radius` over the theme's own, while the chat kept the chat app's theme |
+| `defaultThemeId` | optional. A step card uses its own `card.themeId`, else this, else the chat app's theme. Themes do not stack: the one chosen theme is used, and the chat app's own `themeConfig.cssVars` are laid over it (they win on any key both set). Observed once on a local test stage for a campaign opening: the card rendered the opening theme's `wnt-brand` and the chat app's `wnt-radius` over the theme's own, while the chat kept the chat app's theme |
 | `onStepDismiss` | optional `nextStep`\|`endFlow`\|`pauseFlow`. Absent falls back to the checklist's value, else the agent decides |
 | `steps[]` | max 50, default `[]`. With no steps, the agent runs the flow on `llmDescription` alone |
 
@@ -453,13 +453,13 @@ Hotspots:
 ```json
 {
   "type": "hotspots",
-  "name": "Export button tip",
+  "name": "Reports button tip",
   "opening": {
     "rules": [
       {
         "style": "beacon",
-        "target": { "by": "selector", "selectors": ["#export"] },
-        "tooltip": "Export your data here",
+        "target": { "by": "selector", "selectors": ["#reports"] },
+        "tooltip": "See your reports here",
         "action": { "kind": "flow", "displayText": "Show me", "flowId": "set-up-your-profile-a1b2c3-1731500000" }
       }
     ]

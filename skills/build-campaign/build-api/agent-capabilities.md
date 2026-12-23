@@ -41,7 +41,6 @@ A knowledge source is content the agent can search. Attaching one gives the agen
 | GET | `/knowledge-sources/:id/rag-studio-config` | the effective retrieval settings for this source |
 | GET | `/knowledge-sources/providers` | generic providers enabled for the tenant |
 | GET | `/knowledge-sources/confluence/spaces?authenticatorId=` | Confluence spaces an authenticator can read |
-| GET | `/knowledge-sources/:id/config` | generic only: reveals the decrypted provider config and writes an audit row |
 
 ### Fields
 
@@ -122,7 +121,6 @@ A data bag is a typed record store an agent can read and write during a conversa
 | DELETE | `/data-bags/:id/hard` | only after a soft delete and 7 days |
 | GET / POST | `/data-bags/:id/indexes`, `/indexes/apply` | read / re-apply indexes |
 | GET | `/data-bags/:id/records` | paginated `{ recordId, value, system }`; partition filters `partitionUser`, `partitionDevice`, `partitionThread`, `partitionAgent`, `partitionInvokerType` + `partitionInvokerId` |
-| GET | `/data-bags/:id/records/export` | all records |
 | POST | `/data-bags/:id/records` | `{ value, partition? }` upsert; 201 inserted, 200 replaced. On a partitioned bag `partition` is required (400 `BagPartitionRequiredError`) |
 | POST | `/data-bags/:id/records/delete-by-id` | `{ recordId }` |
 | POST | `/data-bags/:id/records/import-preview`, `/import-commit` | bulk import; commit is 409 when the schema changed since the preview |
@@ -131,10 +129,10 @@ A data bag is a typed record store an agent can read and write during a conversa
 
 | Field | Type | Notes |
 |---|---|---|
-| `_id` | `^[a-z][a-zA-Z0-9]{0,49}$`, optional on create | Derived from `name` when omitted. A taken id or name is 409 |
+| `_id` | a lowercase letter, then up to 49 letters or digits, optional on create | Derived from `name` when omitted. A taken id or name is 409 |
 | `name` | 1–100 | Unique per tenant |
 | `description` | ≤2000 | Used in the tool description when the variant has no `llmDescription` |
-| `valueSchema.properties[]` | `{ name (^[a-z][a-zA-Z0-9]{0,49}$), description?, type, required, indexed, unique, primary }`, ≥1, unique names | `type` is `{ kind: "text" \| "integer" \| "decimal" \| "boolean" \| "date" \| "blob" }` or `{ kind: "list", itemType }`. `unique` needs `indexed`; `primary` needs `required`. Every flag is required in the body |
+| `valueSchema.properties[]` | `{ name (a lowercase letter, then up to 49 letters or digits), description?, type, required, indexed, unique, primary }`, ≥1, unique names | `type` is `{ kind: "text" \| "integer" \| "decimal" \| "boolean" \| "date" \| "blob" }` or `{ kind: "list", itemType }`. `unique` needs `indexed`; `primary` needs `required`. Every flag is required in the body |
 | `ttlDays` | positive int | Records expire this many days after their last write |
 | `usageVariants[]` | ≥1, unique `id` | Default: one variant with a generated id, read as tool, write off |
 | `schemaVersion`, `createdBy`, `lastWriteAt`, `deletedAt` | server-written | |
@@ -150,7 +148,7 @@ A data bag is a typed record store an agent can read and write during a conversa
 | `write` | `{ enabled = false, mode: "asyncMemory" \| "syncMemory" \| "tool" }` | `tool` and `syncMemory`: a write tool `bag__write__<bag id>` taking `{ records: [...] }` (`syncMemory` also tells the agent to update the bag during the turn). `asyncMemory`: no tool; a writer updates the bag after the turn |
 | `partitionKey` | subset of `user`, `device`, `thread`, `agent`, `invoker` | Scopes this variant's reads and writes. When a checked axis has no value in the conversation (`user` in an anonymous chat), the variant is skipped for that run |
 | `llmDescription` | ≤2000 | Added to the tool and memory descriptions |
-| `llmName` | `^[a-z][a-z0-9_]*$` | **Not used for tool naming** — tool ids are always `bag__read__<id>` / `bag__write__<id>` |
+| `llmName` | a lowercase letter, then lowercase letters, digits or underscores | **Not used for tool naming** — tool ids are always `bag__read__<id>` / `bag__write__<id>` |
 
 A variant id that does not exist on the bag, or a deleted bag, silently gives the agent no bag tools for that ref.
 
@@ -195,7 +193,7 @@ Attach it as `dataBagRefs: [{ "_id": "visitorPreferences", "variant": "default" 
 
 ## Build order for a campaign agent's capabilities
 
-1. A human creates any **secret** (`/secrets`) and any **OAuth authenticator**; you create token, basic, client-credentials or JWT **authenticators** that reference the secret keys.
+1. A person at Worknet or the customer sets up anything that needs a sign-in to another system. That is not part of this edition.
 2. Create **tools**, **MCP servers** and **knowledge sources** that reference those authenticators. Run `discover` on remote MCP servers, `sync` or upload-and-index on knowledge sources, and wait for a terminal `latestExecution`.
 3. Create **data bags**, **skills** and **prompts**.
 4. Read back each id you need (tool and MCP server `_id`, knowledge-source visibility variant `id`, data-bag usage variant `id`) and put them on the agent's `abVariants[]` ([/build-api/agents-and-widgets](agents-and-widgets.md)).

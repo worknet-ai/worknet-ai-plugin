@@ -4,7 +4,7 @@
 > connection, signed in as the user: never ask for, read or send a token or a key yourself.
 
 Every request in the other build pages follows the rules on this page. Read it once before making
-any call. Paths below are relative to `{API_BASE}/v2/admin`.
+any call. Paths below are relative to `/v2/admin`.
 
 ## Base path, auth and tenant
 
@@ -69,8 +69,8 @@ Route-specific filters:
 | Entity | Mechanism | Default list behaviour |
 |---|---|---|
 | Bulletin entry | `archivedAt` timestamp on the record | Hidden. Pass `includeArchived=true` to see archived entries. |
-| Data bag | `DELETE /data-bags/{id}` is a soft delete. `DELETE /data-bags/{id}/hard` removes it. | Soft-deleted bags are hidden. Pass `includeDeleted=true` to see them. |
-| API key | `DELETE /api-keys/{id}` revokes it by setting `revokedAt`. | Revoked keys are hidden. |
+| Data bag | `DELETE /data-bags/:id` is a soft delete. `DELETE /data-bags/:id/hard` removes it. | Soft-deleted bags are hidden. Pass `includeDeleted=true` to see them. |
+| API key | `DELETE /api-keys/:id` revokes it by setting `revokedAt`. | Revoked keys are hidden. |
 | Everything else | `DELETE` removes the record permanently. | Not applicable. |
 
 ## Validation errors (400)
@@ -102,7 +102,7 @@ Other 400s carry a `code`:
 
 ## Requests without a body (415)
 
-For a call that takes no body, such as a `DELETE` or a `POST /knowledge-sources/{id}/sync`, the
+For a call that takes no body, such as a `DELETE` or a `POST /knowledge-sources/:id/sync`, the
 recommended form is **no body and no `Content-Type` header**. Leaving out
 `Content-Type: application/json` covers the 400 above, but a client handed an empty payload may
 still add a content type of its own. A body sent as `application/x-www-form-urlencoded`, the type
@@ -119,12 +119,12 @@ deleted. `404` with `EntityNotFoundError` means the call reached the route and n
 id: nothing was deleted (see [Not found](#not-found-404)). A `415` means the route never ran.
 
 `{}` sent with `Content-Type: application/json` is also accepted by
-`POST /knowledge-sources/{id}/user-uploads/index` and by `DELETE` on `/chat-apps/{id}`,
-`/campaign-visitors/{id}`, `/campaigns/{id}`, `/campaign-segments/{id}`, `/campaign-flows/{id}`,
-`/agents/{id}` and `/knowledge-sources/{id}`: none of these routes declares a body in its schema,
+`POST /knowledge-sources/:id/user-uploads/index` and by `DELETE` on `/chat-apps/:id`,
+`/campaign-visitors/:id`, `/campaigns/:id`, `/campaign-segments/:id`, `/campaign-flows/:id`,
+`/agents/:id` and `/knowledge-sources/:id`: none of these routes declares a body in its schema,
 and none of their handlers reads one. That holds for these eight routes only; for any other route,
 check its documented body before relying on it. A route that declares a JSON body, such as
-`DELETE /knowledge-sources/{id}/user-uploads`, still takes its documented payload as JSON.
+`DELETE /knowledge-sources/:id/user-uploads`, still takes its documented payload as JSON.
 
 ## Not found (404)
 
@@ -219,7 +219,7 @@ bulletin entries → chat apps → key aliases.
 
 ## PUT replaces the whole record
 
-`PUT /<prefix>/{id}` is a full-snapshot replace, not a patch. The server walks the top-level keys
+`PUT /<prefix>/:id` is a full-snapshot replace, not a patch. The server walks the top-level keys
 of that route's update schema.
 
 | Key in the PUT body | Result |
@@ -234,7 +234,7 @@ of that route's update schema.
 
 Example, with segment `seg-1` stored as `{ "name": "Trial", "description": "Trial plan" }`:
 
-```http
+```
 PUT /campaign-segments/seg-1
 { "name": "Trial users" }
 ```
@@ -257,7 +257,7 @@ Required fields:
   themes and visitors also use dedicated update schemas.
 - **Agents, skills, tools, campaign segments, roles and tags use a fully optional update body.**
   Omitting a field that is required on create is accepted, and that field is then **removed** from
-  the stored record. `PUT /campaign-segments/{id}` with `{}` removes `name`. Always send the
+  the stored record. `PUT /campaign-segments/:id` with `{}` removes `name`. Always send the
   complete record to these routes. See [Open issues](#open-issues).
 
 ### Update method per entity
@@ -269,18 +269,18 @@ schema was parsed with a minimal body to see what the server fills in.
 
 | Entity | Update call | Semantics | Watch out |
 |---|---|---|---|
-| Campaigns | `PUT /campaigns/{id}` | Snapshot | `name`, `type`, `opening` and `behavior` are required, plus `triggers` for a reactive campaign. Omitted `segmentIds` resets to `[]` (everyone), omitted `enabled` to `true` (code) |
-| Campaign flows, layouts, bulletin entries, themes, MCP servers, key aliases, playbooks, media assets | `PUT /<prefix>/{id}` | Snapshot | A bulletin entry PUT without `archivedAt` un-archives the entry (code). A layout PUT can strip content from dependent campaigns (code) |
-| Chat apps | `PUT /chat-apps/{id}` | Snapshot | An omitted `campaigns` resets the block, which detaches every campaign. An omitted `allowedSiteGlobs` becomes `[]`, which allows every origin (script) |
-| Knowledge sources | `PUT /knowledge-sources/{id}` | Snapshot | Resend `visibilityVariants` with their existing ids (code) |
-| Campaign visitors | `PUT /campaign-visitors/{id}` | Snapshot | `segmentIds` is required and is the complete desired set. Omitted `email` and `fullName` are removed (code) |
-| Agents, skills, tools, campaign segments, roles, tags | `PUT /<prefix>/{id}` | Snapshot, with **no required fields** | A partial body passes validation, and the fields it omits are removed (script). Send the complete record |
-| Authenticators | `PATCH /authenticators/{id}` | Merge | A `connection` you send replaces the stored one whole (code) |
-| Workflows | `PATCH /workflows/{id}` | Merge, **except for defaulted fields** | The route strips `tags` before applying defaults. But an omitted `version`, `env`, `maxDuration` or `concurrency` is filled in with its default (`1`, `{}`, `300`, `1`) and written, which resets the stored value (script + code). Resend those fields. Workflows are not needed for campaigns |
-| LLM models (tenant rows) | `PATCH /llm-models/{id}` | Merge | `PUT /llm-models/{id}` exists only for the predetermined ids (code) |
-| Secrets | `PATCH /secrets/{id}` | Merge of `description` and `value` | `description: ""` clears it. A person enters `value` |
-| Prompts | `PATCH /prompts/{id}` | Merge of `name`, `description` and `tags`. A changed `content` appends a version | **An omitted `usages` is cleared to `[]`**: the body schema fills it in and the route writes it (script and code). Always resend `usages` |
-| Data bags | `PATCH /data-bags/{id}` | Merge | **An omitted `usageVariants` is replaced with a newly minted default variant**: the body schema fills it in and the route writes it (script and code). Agents referencing the old variant id then lose the bag. Always resend `usageVariants` with their ids. `clearTtl: true` removes `ttlDays` |
+| Campaigns | `PUT /campaigns/:id` | Snapshot | `name`, `type`, `opening` and `behavior` are required, plus `triggers` for a reactive campaign. Omitted `segmentIds` resets to `[]` (everyone), omitted `enabled` to `true` (code) |
+| Campaign flows, layouts, bulletin entries, themes, MCP servers, key aliases, playbooks, media assets | `PUT /<prefix>/:id` | Snapshot | A bulletin entry PUT without `archivedAt` un-archives the entry (code). A layout PUT can strip content from dependent campaigns (code) |
+| Chat apps | `PUT /chat-apps/:id` | Snapshot | An omitted `campaigns` resets the block, which detaches every campaign. An omitted `allowedSiteGlobs` becomes `[]`, which allows every origin (script) |
+| Knowledge sources | `PUT /knowledge-sources/:id` | Snapshot | Resend `visibilityVariants` with their existing ids (code) |
+| Campaign visitors | `PUT /campaign-visitors/:id` | Snapshot | `segmentIds` is required and is the complete desired set. Omitted `email` and `fullName` are removed (code) |
+| Agents, skills, tools, campaign segments, roles, tags | `PUT /<prefix>/:id` | Snapshot, with **no required fields** | A partial body passes validation, and the fields it omits are removed (script). Send the complete record |
+| Authenticators | `PATCH /authenticators/:id` | Merge | A `connection` you send replaces the stored one whole (code) |
+| Workflows | `PATCH /workflows/:id` | Merge, **except for defaulted fields** | The route strips `tags` before applying defaults. But an omitted `version`, environment, `maxDuration` or `concurrency` is filled in with its default (`1`, `{}`, `300`, `1`) and written, which resets the stored value (script + code). Resend those fields. Workflows are not needed for campaigns |
+| LLM models (tenant rows) | `PATCH /llm-models/:id` | Merge | `PUT /llm-models/:id` exists only for the predetermined ids (code) |
+| Secrets | `PATCH /secrets/:id` | Merge of `description` and `value` | `description: ""` clears it. A person enters `value` |
+| Prompts | `PATCH /prompts/:id` | Merge of `name`, `description` and `tags`. A changed `content` appends a version | **An omitted `usages` is cleared to `[]`**: the body schema fills it in and the route writes it (script and code). Always resend `usages` |
+| Data bags | `PATCH /data-bags/:id` | Merge | **An omitted `usageVariants` is replaced with a newly minted default variant**: the body schema fills it in and the route writes it (script and code). Agents referencing the old variant id then lose the bag. Always resend `usageVariants` with their ids. `clearTtl: true` removes `ttlDays` |
 | Entity tags | `PUT /entity-tags` | Replaces the tag list of one record | See [Tags](#tags) |
 | Production flag | `PUT /production` | Sets one boolean | See [Agents and widgets](agents-and-widgets.md#production-marking-production-production-usage) |
 
@@ -301,7 +301,7 @@ which would only widen what you overwrite.
 `tags` is an array of tag **values** (strings) on most entities. You can set it in a create body.
 Updates never change it, and it is not in any update body. To change it, call:
 
-```http
+```
 PUT /entity-tags
 { "kind": "campaign", "id": "welcome-tour-a1b2c3-1767225600", "tags": ["onboarding", "q3"] }
 ```
@@ -325,7 +325,7 @@ summary row each, such as a segment-delete sweep.
 | Call | Notes |
 |---|---|
 | `GET /audit-log?resourceType=<collection>&userId=<sub>&page=&limit=` | Newest first. `resourceType` is the collection name (`campaigns`, `campaign_flows`, `campaign_segments`, `chat_apps`, `agents`, …). Get `userId` from `GET /me`. |
-| `GET /audit-log/{id}` | One row. |
+| `GET /audit-log/:id` | One row. |
 
 - Row shape: `{ _id, userId, action, resource: { type, id?, name? }, ip?, counts?, createdAt, expiresAt }`.
 - `action` is `create`, `update` or `delete`, or a sweep name such as `campaign-delete-sweep`.
@@ -373,16 +373,16 @@ what exists.
 
 ## OpenAPI document
 
-`GET {API_BASE}/v2/admin/docs/openapi.json` (interactive UI at `{API_BASE}/v2/admin/docs`) is generated from
+The OpenAPI document (served by the admin API under `/docs`) is generated from
 the same schemas the server validates with. It needs no token.
 
 - It covers about 213 tenant operations. 78 of the 87 POST/PUT/PATCH operations declare their
   request body.
 - These declare none, and need no body or have one only the handler checks:
-  `POST /authenticators/{id}/test`, `POST /knowledge-sources/{id}/sync`,
-  `POST /knowledge-sources/{id}/user-uploads/index`, `POST /mcp-servers/{id}/discover`,
-  `POST /key-aliases/{id}/unassign`, `POST /workflows/{id}/run`,
-  `POST /data-bags/{id}/indexes/apply`, `POST /api-keys/{id}/rotate`, `POST /ai/improve-text`.
+  `POST /authenticators/:id/test`, `POST /knowledge-sources/:id/sync`,
+  `POST /knowledge-sources/:id/user-uploads/index`, `POST /mcp-servers/:id/discover`,
+  `POST /key-aliases/:id/unassign`, `POST /workflows/:id/run`,
+  `POST /data-bags/:id/indexes/apply`, `POST /api-keys/:id/rotate`, `POST /ai/improve-text`.
 - Create and update bodies are the exact accepted shapes. Use them for large schemas such as
   campaigns and agents instead of copying from prose.
 - It does not tell you about reference asserts, PUT clearing rules, delete blockers (`409` is
@@ -394,7 +394,7 @@ the same schemas the server validates with. It needs no token.
 - Over a limit, the API answers `429` with a `Retry-After` header in seconds:
   `{ "message": "Too many requests", "details": "Retry after <n>s", "requestId": "…" }`.
   This body has no `code`.
-- The compiled defaults are 6,000 calls per minute per credential, 12,000 per minute per tenant,
+- The compiled defaults are 6,000 calls per minute per sign-in, 12,000 per minute per tenant,
   and 6,000 per minute per user within a tenant. A deployment may override them, so treat these
   numbers as **Unverified** for any specific environment.
 - On `429`, wait `Retry-After` seconds and retry the same request.
@@ -405,7 +405,7 @@ the same schemas the server validates with. It needs no token.
 |---|---|
 | `GET /stats` | Counts per entity kind (chat apps, campaigns, agents, skills, prompts, tools, MCP servers, authenticators, knowledge sources, data bags, themes, media assets, workflows, playbooks), plus a `health` block. Use it as a quick "is this tenant empty?" check. |
 | `GET /me` | Covered above. |
-| `GET /public/meta` (full URL `{API_BASE}/v2/admin/public/meta`) | `{ stage, version }` of the server. It needs no token. Quote it in bug reports. |
+| `GET /public/meta` | `{ stage, version }` of the server. It needs no token. Quote it in bug reports. |
 
 ## Open issues
 

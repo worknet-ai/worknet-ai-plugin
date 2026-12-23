@@ -37,11 +37,11 @@ The one fact to hold onto: **a campaign has no agent.** The chat app picks one a
 | Tools, MCP servers, authenticators, secrets, knowledge sources, data bags, skills, prompts | [Agent capabilities](agent-capabilities.md) — only when the agent needs them |
 | Behaviour across records, safety rules, known product issues | [Rules and pitfalls](rules-and-pitfalls.md) — before you change anything you did not create |
 
-The OpenAPI document at `{API_BASE}/v2/admin/docs/openapi.json` carries most request and response schemas, and is the place to read large shapes such as campaigns and agents. It is not complete. Some write routes declare no body, DELETE routes do not declare their `409`, and a few responses have no schema. The list is in [API conventions → OpenAPI document](api-conventions.md#openapi-document). These pages add what the schemas cannot express: defaults, cross-record checks, runtime behaviour and order.
+The OpenAPI document (served by the admin API under `/docs`) carries most request and response schemas, and is the place to read large shapes such as campaigns and agents. It is not complete. Some write routes declare no body, DELETE routes do not declare their `409`, and a few responses have no schema. The list is in [API conventions → OpenAPI document](api-conventions.md#openapi-document). These pages add what the schemas cannot express: defaults, cross-record checks, runtime behaviour and order.
 
 ## Access prerequisites
 
-- **Base URL:** `{API_BASE}/v2/admin`. Worknet provides `{API_BASE}` for your deployment, together with `{WIDGET_SCRIPT_URL}`, the widget script that test and customer pages load. These pages do not list deployment addresses.
+- **Base path:** `/v2/admin`, through the Worknet connection.
 - **Sign-in:** the user signs in to the Worknet connection once. The tenant is taken from that sign-in.
 - **A test page and a browser** to see a campaign render. The admin API configures the records described here and exposes some results: visitor campaign progress, chat transcripts and the audit log. Delivery itself happens only when the widget loads in a browser, and some results are not exposed (see the next section).
 
