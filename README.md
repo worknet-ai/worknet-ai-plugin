@@ -7,10 +7,9 @@ You describe the guide you want. Claude asks a few questions, looks at your app,
 your Worknet account on a test widget, and checks it on your real site. Nothing changes on your site until you take
 the guide live yourself in the Worknet admin app.
 
-## Install
+## Get started
 
-Install **Worknet Campaigns** from the Claude plugin directory. Then sign in to Worknet once: type `/mcp`, choose
-`worknet`, and sign in with your Worknet account in the page that opens.
+Add **Worknet Campaigns** from the Claude plugin directory, then sign in with your Worknet account when Claude asks.
 
 ## Use it
 
@@ -44,10 +43,10 @@ When the guide works on your site, Claude asks for your approval and gives you t
 |---|---|
 | `worknet` | Your Worknet account (`https://gateway.worknet.ai/v2/admin-mcp`), signed in with OAuth in your browser. Claude reads what your account already has and creates the test widget and the guide there. |
 
-## What it runs, downloads and sends
+## What it runs, fetches and sends
 
 - **It runs nothing on your computer.** The plugin is instructions for Claude (its skills) and one connection. It
-  has no scripts, no hooks and no local programs, and it downloads nothing.
+  has no scripts, no hooks and no local programs, and it fetches nothing from the internet.
 - **What is sent to Worknet.** Only what Claude builds or reads in your Worknet account through the `worknet`
   connection: the guide's text, the page addresses and element selectors it points at, and the test widget's
   settings.
@@ -58,4 +57,4 @@ When the guide works on your site, Claude asks for your approval and gives you t
 
 ## License
 
-Free to install and use; see [LICENSE](LICENSE).
+Free to use; see [LICENSE](LICENSE).

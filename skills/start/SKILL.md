@@ -51,10 +51,10 @@ another folder: to use another folder, the session has to be started there.
 - **It does not exist, and this folder suits the work** (an empty folder, or one named for their product or for
   Worknet): say in one line where you will keep your notes, with the full path, and create the layout below. Do
   not ask.
-- **It does not exist, and this folder does not suit it** (the home folder, Desktop, Downloads, or a folder that
+- **It does not exist, and this folder does not suit it** (the home folder, the Desktop, or a folder that
   holds other things): create nothing. Suggest a folder of its own, for example `~/Worknet/<product name>`, and say
-  how to continue there: make the folder, then start a new session in it (in a terminal, `cd` there before starting
-  Claude; in the Claude desktop app, choose that folder when starting the session) and say "start" again. If they
+  how to continue there: make the folder, then start a new session in it (start Claude from that folder; in the Claude desktop app,
+  choose that folder when starting the session) and say "start" again. If they
   want to keep this folder anyway, that is their choice: confirm once, then create the layout here.
 - **They say the work started elsewhere** (another machine, a teammate's folder): continuing from there is not
   supported yet. Say so. They can copy that folder here, or start a new one.
@@ -78,8 +78,7 @@ folder (give the full path); started anywhere else, it will not find this work.
 
 ## 2. Setting up, when it is needed
 
-The plugin brings the Worknet connection with it: the user never gives an address. Its address is in the plugin's
-`.mcp.json` and points at production. This edition does not bring a browser. To look at the user's website and to
+The plugin brings the Worknet connection with it: the user never gives an address. It points at production. This edition does not bring a browser. To look at the user's website and to
 test the guide, use a browser tool this session already has, for example Claude in Chrome, the Claude desktop
 app's browser, or a browser connection the user added. Check both once, quietly, right after the folder is set up and before the
 first question: that the browser tool is available, and that a read-only `GET` on the Worknet connection answers.
@@ -90,7 +89,7 @@ assume the user has a terminal: they may be in the Claude desktop app.
 | Needed | Needed for | How to check | Ask the user, in plain words |
 |---|---|---|---|
 | A Worknet account for their company | Everything Worknet holds | The connection below answers | "Do you have a Worknet account for your company? If not, Worknet's team sets it up." Stop until it exists |
-| Signed in to Worknet | Creating and checking the campaign (`build-campaign` and later) | The Worknet connection's `api_request` tool is available, and a `GET` on a read-only list, such as campaigns, answers | "To create this in your Worknet account, I need you to sign in once. Type `/mcp`, choose worknet, and sign in with your Worknet login in the page that opens. Then tell me." CS uses the staff member's own login. If the connection is missing or fails, use the "can't reach your Worknet account" message above |
+| Signed in to Worknet | Creating and checking the campaign (`build-campaign` and later) | The Worknet connection's `api_request` tool is available, and a `GET` on a read-only list, such as campaigns, answers | "To create this in your Worknet account, I need you to sign in once. Open your connections, choose worknet, and sign in with your Worknet login in the page that opens. Then tell me." CS uses the staff member's own login. If the connection is missing or fails, use the "can't reach your Worknet account" message above |
 | A browser I can use | Looking at their website, showing and testing the campaign | A browser tool is available in this session | If there is none: "To look at your website and test the guide, I need a browser I can use. You can turn on Claude in Chrome, or tell me which pages and buttons the guide should point at and I will work from that." Without one, design and build from what the user describes, and say plainly that the guide was not tested on the site |
 | Their website's address | Looking at the site, testing | `requirements.md` names it | Ask for it, and record it in `requirements.md` with who gave it |
 

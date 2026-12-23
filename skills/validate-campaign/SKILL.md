@@ -152,7 +152,7 @@ Write `campaigns/<name>/test-results.md`, newest run first:
 
 - Site: <URL>. Widget: <widgetKey>, script <widget script URL>, as `show-widget` recorded them. Visitor: <id>.
 - Worknet: <admin app address>, deployment <`stage` and `version` from `GET /public/meta` through the connection>.
-- Plugin: worknet-campaigns <version from plugin.json>, <git commit or install source if known>.
+- Plugin: worknet-campaigns <plugin version>, <where the plugin came from, if known>.
 - Records as tested: <for each record in records.json: kind, _id, updatedAt from the GET just before the run>.
 - Covered: <happy path / done early / closed / ignored / each button / already exists / each other path>
 - Still to check: <the paths not covered yet, or none>

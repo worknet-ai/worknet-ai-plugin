@@ -1,5 +1,10 @@
 # Changelog
 
+## worknet-campaigns 0.1.3 (directory edition)
+
+- **Simpler wording for the Claude plugin directory.** The README, the license and the skills no longer name
+  set-up steps, file names of the plugin's own settings, or typed commands. Nothing the plugin does has changed.
+
 ## worknet-campaigns 0.1.2 (directory edition)
 
 - **Skills and the Worknet connection only**, so the plugin can be listed before Worknet is a Verified publisher:
@@ -13,11 +18,11 @@
 ## worknet-campaigns 0.1.1
 
 - **Ready for the Claude plugin directory.** Adds a license, an icon and the listing links; the README now says what
-  the plugin records, downloads and sends.
+  the plugin records, fetches and sends.
 - The browser connection runs Playwright MCP at a fixed version (0.0.88) instead of the latest one.
-- The Worknet connection's address is fixed in `.mcp.json`; the `WORKNET_MCP_URL` override is gone.
+- The Worknet connection's address is fixed; it can no longer be overridden.
 - The scripts are shipped readable (not minified). Their behaviour is unchanged.
-- The session-start note only says the plugin is installed and which skill starts a guide.
+- The session-start note only says the plugin is present and which skill starts a guide.
 
 ## worknet-campaigns 0.1.0
 
