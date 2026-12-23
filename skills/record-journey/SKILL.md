@@ -17,7 +17,7 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
 - **A Playwright MCP with `browser_run_code`**, running with a visible window (not `--headless`), because the person
   uses that window. It comes with the plugin; if it is missing, follow `start` ("Setting up, when it is needed"), or
   the user records with the Chrome extension instead. Other ways to drive Chrome are not supported yet.
-- Node 22 or later. Nothing is installed; the scripts in `scripts/` are prebuilt.
+- Node 22 or later. The scripts in `scripts/` are prebuilt.
 
 ## Steps
 
@@ -31,13 +31,13 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
    that they look through the ZIP before they share it.
 2. Start the collector in the background, from this skill's base directory (shown when the skill loads):
 
-   ```bash
+   ```
    node <skill base directory>/scripts/collector.mjs --url <start page> [--out <folder>]
    ```
 
    It prints `Attach script: <path>`, a file it writes next to the ZIP. The ZIP goes to `--out`, by default `~/Downloads/worknet-recordings/`, where
    `transcribe-recording` looks first. In a campaign session (see `start`), pass `--out worknet-campaigns/recordings`. If it says the port is busy, a recording is already running: ask the user,
-   then stop that one with `curl -s -X POST http://127.0.0.1:47613/stop`.
+   then stop that one with `node <skill base directory>/scripts/collector.mjs --stop`.
 3. Read the attach script file and pass its whole content, unchanged, as the `code` of `browser_run_code`. It opens a
    microphone tab and then the start page.
    - `RECORDING. …` — go on.
@@ -54,8 +54,8 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
 4. Tell the person, in a few lines: the window is open on the start page; a second tab records their microphone and
    must stay open; do the flow the way visitors should, and say out loud what visitors should get and why; press
    **Stop** on the red badge at the top of the page when done, or tell you they are done.
-5. Wait. When the person says they are done, run `curl -s -X POST http://127.0.0.1:47613/stop`; it answers with the
-   ZIP path. If they pressed Stop, the collector exits on its own and its output ends with `Saved <path>`.
+5. Wait. When the person says they are done, run `node <skill base directory>/scripts/collector.mjs --stop`; it
+   prints `Saved <path>` with the ZIP path. If they pressed Stop, the collector exits on its own and its output ends with `Saved <path>`.
    `Recording failed: No microphone audio was recorded` means the microphone tab was closed or never started:
    record again.
 6. Continue with the `transcribe-recording` skill on that ZIP, then `gather-requirements` to add what it shows to

@@ -79,10 +79,8 @@ folder (give the full path); started anywhere else, it will not find this work.
 
 ## 2. Setting up, when it is needed
 
-The plugin brings both connections with it: the user installs nothing and never gives an address. The Worknet
-connection's address is in the plugin's `.mcp.json`. Both point at production; a Worknet developer testing another
-Worknet loads a copy of the plugin whose `.mcp.json` names that connection, and sets `WORKNET_ADMIN_URL` (the admin
-app, where the widget script comes from) before starting Claude. Check both once, quietly, right after the folder is set up and before the
+The plugin brings both connections with it: the user sets up nothing and never gives an address. Both
+point at production. Check both once, quietly, right after the folder is set up and before the
 first question: that the browser tool is available, and that a read-only `GET` on the Worknet connection answers.
 A missing one is found now, with one plain message, never part-way through the build or the test. When one is
 missing, say in plain words what you need it for, and carry on with whatever does not need it. Never
