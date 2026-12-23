@@ -1,7 +1,7 @@
 {
   "name": "worknet-campaigns",
   "displayName": "Worknet Campaigns",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "description": "Build live in-app guides for your web app from Claude. Describe the guide you want: Claude asks a few questions, looks at your app, designs the guide, builds it in your Worknet account on a test widget and checks it on your real site. Nothing changes on your site until you take the guide live yourself in Worknet.",
   "author": {
     "name": "Worknet",

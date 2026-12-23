@@ -14,7 +14,7 @@ The user is usually the customer's admin: they know their product, their website
 these tools. Unless they say they are building for someone else (for example Worknet's CS team), talk to them as the
 customer: "your website", "your visitors", never "the customer's product".
 
-- Plain words. Do not say MCP, Playwright, CDP, `api_request`, tenant, selector or tool names, and do not show the
+- Plain words. Do not say MCP, `api_request`, tenant, selector or tool names, and do not show the
   folder layout. Say "your Worknet account", "a browser I can use", "the page".
 - They did not set up these tools and cannot fix them. Never mention the plugin, its setup or configuration, files,
   addresses, connections, sessions' technical state or error messages, and never ask them to check or fix any of it.
@@ -93,8 +93,8 @@ assume the user has a terminal: they may be in the Claude desktop app.
 | Their website's address | Looking at the site, testing | `requirements.md` names it | Ask for it, and record it in `requirements.md` with who gave it |
 
 This edition does not record walkthroughs: requirements come from the interview, the user's documents and a look
-at the app. To see the test widget on the real site, the user turns it on in their own browser with the Worknet
-Assistant extension (`show-widget`).
+at the app. To see the test widget on the real site, the user looks at it in their own browser, or on a test
+page (`show-widget`).
 
 ## 3. Go on
 

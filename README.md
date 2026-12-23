@@ -17,7 +17,7 @@ Ask for the guide you want, in plain words:
 
 > Build a guide that helps new users create their first project.
 
-Claude takes it from there and tells you when it needs you: to answer a question, to turn the test widget on in your
+Claude takes it from there and tells you when it needs you: to answer a question, to look at the test widget in your
 browser, or to try the guide.
 
 What it can work from:
@@ -34,8 +34,8 @@ When the guide works on your site, Claude asks for your approval and gives you t
 - **A Worknet account.**
 - **A browser Claude can use,** to look at your app and test the guide: for example Claude in Chrome. The plugin
   does not bring one. Without it, Claude builds from what you describe, and you try the guide yourself.
-- **The Worknet Assistant browser extension,** to see the test widget on your real site before anything is live.
-  It shows the widget in your own browser only, with a key Claude gives you.
+- **A way to preview the test widget on your site** before anything is live: Worknet's preview in your own
+  browser, or a test page your developer prepares. Worknet's team helps you with this.
 
 ## What it connects to
 
@@ -45,13 +45,13 @@ When the guide works on your site, Claude asks for your approval and gives you t
 
 ## What it runs, fetches and sends
 
-- **It runs nothing on your computer.** The plugin is instructions for Claude (its skills) and one connection. It
-  has no scripts, no hooks and no local programs, and it fetches nothing from the internet.
+- **It runs nothing on your computer.** The plugin is instructions for Claude (its skills), a copy of Worknet's build
+  reference, and one connection. It has no scripts, no hooks and no local programs, and it reads its
+  instructions from nowhere else.
 - **What is sent to Worknet.** Only what Claude builds or reads in your Worknet account through the `worknet`
   connection: the guide's text, the page addresses and element selectors it points at, and the test widget's
   settings.
-- **Your site is not changed.** The test widget shows only in a browser where you turned it on with the Worknet
-  Assistant extension. Your real visitors see nothing until you go live in the Worknet admin app.
+- **Your site is not changed.** The test widget shows only in your own preview or on a test page. Your real visitors see nothing until you go live in the Worknet admin app.
 - **Working files.** Claude keeps the requirements, the design and the test results as files in a
   `worknet-campaigns/` folder in your project, on your computer.
 
