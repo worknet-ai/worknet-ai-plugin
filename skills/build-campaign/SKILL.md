@@ -6,22 +6,22 @@ description: Build a designed Worknet campaign in the user's tenant through the 
 # Build a campaign
 
 You turn a campaign design into Worknet records. This skill is the method. What Worknet can build, every field, the
-order of calls and every error are in the build reference that comes with this skill, in its `build-api` folder. It
-is the source of truth, and you read it, not your memory:
+order of calls and every error are in Worknet's build docs. They are the source of truth, and you read them, not your
+memory:
 
 | Page | Read |
 |---|---|
-| `build-api/index` | First: what can be built and how the records fit |
+| `build-api/` (the index) | First: what can be built and how the records fit |
 | `build-api/api-conventions` | Before the first call: envelopes, errors, PUT replaces the whole record, tags |
 | `build-api/procedures` | The build order, testing, revising and removing |
 | `build-api/campaigns` | Campaign, flow, step, layout and segment fields |
 | `build-api/agents-and-widgets` | The agent, the widget chat app, loading a widget on a page |
 | `build-api/rules-and-pitfalls` | Before you change anything; the safety rules |
-| `build-api/agent-capabilities` | Only when the agent needs knowledge or data |
+| `build-api/agent-capabilities` | Only when the agent needs tools, knowledge or data |
 
-Each page is a file in that folder (for example `build-api/procedures.md`). If the reference and anything in this
-skill disagree, the reference wins. Read nothing about how to build from anywhere else. Giving the campaign agent
-its own tools is not part of this edition: when a design needs one, say so and leave that part to Worknet's team.
+The pages are public at `https://platform.worknet.ai/docs/build-api/` (for example `.../build-api/procedures`).
+If the docs and anything in this skill
+disagree, the docs win.
 
 Talk to the user in plain words, as `start` describes ("How to talk to the user"): no tool names, field names or selectors unless they ask.
 
@@ -51,7 +51,7 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
 
 ## Steps
 
-1. **Read.** The design, the requirements it covers, and the reference pages above.
+1. **Read.** The design, the requirements it covers, and the docs pages above.
 2. **See what exists.** Follow "Inspect what already exists" in `procedures`: your user, the chat apps, campaigns,
    flows, layouts, segments, agents, models and production usage. Read `campaigns/<name>/records.json` if it
    exists: this is a revision, so reuse those records and do not create them again. Reuse a shared layout, theme,
