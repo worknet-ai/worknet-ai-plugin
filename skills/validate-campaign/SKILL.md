@@ -23,7 +23,7 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
 
 1. **A fresh visitor.** The campaign shows only to an eligible visitor (`build-api/procedures`, "Test with an
    eligible visitor"). Start from a visitor with no progress: a new browser session, or delete the test visitor you
-   created before (`DELETE /campaign-visitors/{id}`), never a visitor you did not create unless the user agrees
+   created before, through the connection, never a visitor you did not create unless the user agrees
    ("A fresh start for the user" below). Add each test visitor's id to `records.json`. In the browser, remove only
    the widget's own saved data for the site. Never clear its cookies or all its storage: that signs the user out of
    their app, and the test stops until they sign in again.
@@ -69,8 +69,8 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
    - a visitor who goes quiet on a step: the design's idle policy, and what the visitor sees.
 
    After fixes from these runs, run only the flows they touched, then the whole guide once more in order.
-5. **Read what happened,** after every run. Through the connection: the visitor's progress
-   (`GET /campaign-visitors/{id}/progress`), and the conversation with the tools the agent called (`build-api/procedures`, "Test with an eligible visitor").
+5. **Read what happened,** after every run. Through the connection: the visitor's progress,
+   and the conversation with the tools the agent called (`build-api/procedures`, "Test with an eligible visitor").
    Compare with the design step by step: did each card show on the right page and element, did each step finish on
    what the design calls done, and did the visitor see the result. Between two steps Worknet draws by itself the
    conversation gains no agent turn: where it did, find the step that fell back to the agent (a target with no
@@ -105,7 +105,7 @@ wants to stop there, record every path not checked under "Open" in `test-results
   every second and stop once it differs from the one before the action and the next one is the same. Set a limit:
   about 10 seconds for a card Worknet draws by itself, up to 60 seconds for one the campaign agent writes. A page
   change you expect in the app itself can be waited for with a locator. Reaching the limit is a finding to look
-  at, not a reason to wait longer. A fixed pause (`waitForTimeout`) is never longer than 2 seconds and never stands
+  at, not a reason to wait longer. A fixed pause is never longer than 2 seconds and never stands
   in for a card: a run full of fixed pauses spends minutes the customer waits through.
 - **One screenshot per card,** once it is there, and one at the end of the run. Do several actions with no card
   expected between them in one browser script.
@@ -151,7 +151,7 @@ Write `campaigns/<name>/test-results.md`, newest run first:
 ## Run <n>, <date and time>
 
 - Site: <URL>. Widget: <widgetKey>, script <widget script URL>, as `show-widget` recorded them. Visitor: <id>.
-- Worknet: <admin app address>, deployment <`stage` and `version` from `GET /public/meta` through the connection>.
+- Worknet: <admin app address>, deployment <its `stage` and `version`, read through the connection>.
 - Plugin: worknet-campaigns <plugin version>, <where the plugin came from, if known>.
 - Records as tested: <for each record in records.json: kind, _id, updatedAt from the GET just before the run>.
 - Covered: <happy path / done early / closed / ignored / each button / already exists / each other path>

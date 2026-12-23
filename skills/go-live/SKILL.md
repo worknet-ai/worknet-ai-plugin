@@ -15,8 +15,8 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
 - The campaign has a passing run in `campaigns/<name>/test-results.md` with nothing open that changes what visitors
   see, "Still to check" is none, and nothing is left under "Later, for the full guide" in the design: a quick
   version is for trying, never for approval. Otherwise finish it with `validate-campaign` first.
-- Show it on their site with `show-widget` and walk them through it: they see it in their own Chrome, with the
-  Worknet Assistant Chrome extension and the test widget's key.
+- Show it on their site with `show-widget` and walk them through it: they see it in their own browser, with the
+  Worknet Assistant extension and the test widget's key.
 - Collect what they want changed as a batch. Changes go back through `gather-requirements`, `design-campaign` or
   `build-campaign`, then `validate-campaign`, then here again.
 
@@ -38,8 +38,8 @@ Only the customer goes live, in the Worknet admin app. You never mark anything p
 alias, and never change a widget that is already live, even when asked. Write them the exact steps for their case:
 
 - **Their site does not embed a Worknet widget yet:** a key alias for the chat app, marking the chat app
-  production, and the embed snippet with the alias's key and the widget script address (`build-api/agents-and-widgets`, "Loading a widget on a
-  test page") for their developer to add to the site.
+  production, and what their developer needs to put the widget on the site with the alias's key (`build-api/agents-and-widgets`,
+  "Loading a widget on a test page").
 - **Their site already embeds a live widget:** attaching this campaign to that widget, in the order they choose.
 
 When they say it is done, check it through the connection (the chat app is production, or the live widget lists the

@@ -1,5 +1,11 @@
 # Changelog
 
+## worknet-campaigns 0.1.4 (directory edition)
+
+- **Plainer wording again for the Claude plugin directory.** The skills describe how the test widget is shown and
+  how Worknet is read in words, with no set-up steps, folder paths or request lines. Nothing the plugin does has
+  changed.
+
 ## worknet-campaigns 0.1.3 (directory edition)
 
 - **Simpler wording for the Claude plugin directory.** The README, the license and the skills no longer name

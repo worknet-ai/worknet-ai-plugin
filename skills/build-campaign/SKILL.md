@@ -31,7 +31,7 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
   is `confirmed` in `requirements.md`. Otherwise go back to `design-campaign` or `gather-requirements`.
 - **The decisions are there.** `requirements.md` records the user's own answer on knowledge and on memory
   (`gather-requirements`). If one is missing, ask before you build.
-- **The Worknet connection works.** An `api_request` tool is available, and `GET /v2/admin/me` answers. Without it,
+- **The Worknet connection works.** An `api_request` tool is available, and a read of your own user through it answers. Without it,
   stop. If it only needs a sign-in, ask for it as `start` describes ("Setting up, when it is needed"); if it fails, tell the user only what `start`'s "How to talk to the user" gives for that.
 - **A browser the harness drives**, on the target site from `requirements.md`. The user signs in to their app
   themselves; never ask for or type their password.
@@ -53,7 +53,7 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
 
 1. **Read.** The design, the requirements it covers, and the docs pages above.
 2. **See what exists.** Follow "Inspect what already exists" in `procedures`: your user, the chat apps, campaigns,
-   flows, layouts, segments, agents, models and `GET /production-usage`. Read `campaigns/<name>/records.json` if it
+   flows, layouts, segments, agents, models and production usage. Read `campaigns/<name>/records.json` if it
    exists: this is a revision, so reuse those records and do not create them again. Reuse a shared layout, theme,
    segment or model when it fits.
 3. **Look at the app.** In the harness browser, for every step of the design:

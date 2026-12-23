@@ -34,8 +34,8 @@ When the guide works on your site, Claude asks for your approval and gives you t
 - **A Worknet account.**
 - **A browser Claude can use,** to look at your app and test the guide: for example Claude in Chrome. The plugin
   does not bring one. Without it, Claude builds from what you describe, and you try the guide yourself.
-- **The Worknet Assistant Chrome extension,** to see the test widget on your real site before anything is live. You
-  add it to your own Chrome and enter the test widget's key, which Claude gives you.
+- **The Worknet Assistant browser extension,** to see the test widget on your real site before anything is live.
+  It shows the widget in your own browser only, with a key Claude gives you.
 
 ## What it connects to
 

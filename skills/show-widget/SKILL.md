@@ -20,17 +20,17 @@ Talk to the user in plain words, as `start` describes ("How to talk to the user"
 
 ## Two ways
 
-1. **The Worknet Assistant Chrome extension (the usual way).** The user adds the Worknet Assistant extension to
-   their Chrome from the Chrome Web Store, opens it, and enters the test widget's key. The widget then shows on the
-   pages of their site in that browser. Give them the key, and ask them to tell you when they see the widget.
+1. **The Worknet Assistant browser extension (the usual way).** With the extension and the test widget's key, the
+   widget shows on the pages of the user's site in their own browser. Give them the key, and ask them to tell you
+   when they see the widget. A user who does not have the extension gets it from Worknet's team.
    - The extension carries its own copy of the widget. If a card looks different from the design, or does not show
      at all, note the extension's version from its own page and treat it as a **Worknet** finding
      (`validate-campaign`, "Sort every finding").
    - If the site already has a Worknet widget of its own, ask the user what they see: one widget, or two. Do not
      run `validate-campaign` while two widgets are on the page.
-2. **A test page.** When the user cannot add an extension, their developer puts the embed snippet with the test
-   widget's key on a test copy of the page (`build-api/agents-and-widgets`, "Loading a widget on a test page").
-   Write the snippet for them. The test page must also be allowed on the test widget.
+2. **A test page.** When the user cannot use the extension, the widget is shown on a test copy of the page that
+   their developer prepares with the test widget's key (`build-api/agents-and-widgets`, "Loading a widget on a
+   test page"). Write down for them what the developer needs. The test page must also be allowed on the test widget.
 
 Never try to get the widget onto the site by changing the site's security settings from a browser tool, and never
 ask the user to turn a browser's protections off.

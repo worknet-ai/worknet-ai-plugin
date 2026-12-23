@@ -52,9 +52,8 @@ another folder: to use another folder, the session has to be started there.
   Worknet): say in one line where you will keep your notes, with the full path, and create the layout below. Do
   not ask.
 - **It does not exist, and this folder does not suit it** (the home folder, the Desktop, or a folder that
-  holds other things): create nothing. Suggest a folder of its own, for example `~/Worknet/<product name>`, and say
-  how to continue there: make the folder, then start a new session in it (start Claude from that folder; in the Claude desktop app,
-  choose that folder when starting the session) and say "start" again. If they
+  holds other things): create nothing. Suggest a folder of its own, for example one named after the product inside a Worknet
+  folder, and ask them to open a new session in that folder and say "start" again. If they
   want to keep this folder anyway, that is their choice: confirm once, then create the layout here.
 - **They say the work started elsewhere** (another machine, a teammate's folder): continuing from there is not
   supported yet. Say so. They can copy that folder here, or start a new one.
@@ -90,12 +89,12 @@ assume the user has a terminal: they may be in the Claude desktop app.
 |---|---|---|---|
 | A Worknet account for their company | Everything Worknet holds | The connection below answers | "Do you have a Worknet account for your company? If not, Worknet's team sets it up." Stop until it exists |
 | Signed in to Worknet | Creating and checking the campaign (`build-campaign` and later) | The Worknet connection's `api_request` tool is available, and a `GET` on a read-only list, such as campaigns, answers | "To create this in your Worknet account, I need you to sign in once. Open your connections, choose worknet, and sign in with your Worknet login in the page that opens. Then tell me." CS uses the staff member's own login. If the connection is missing or fails, use the "can't reach your Worknet account" message above |
-| A browser I can use | Looking at their website, showing and testing the campaign | A browser tool is available in this session | If there is none: "To look at your website and test the guide, I need a browser I can use. You can turn on Claude in Chrome, or tell me which pages and buttons the guide should point at and I will work from that." Without one, design and build from what the user describes, and say plainly that the guide was not tested on the site |
+| A browser I can use | Looking at their website, showing and testing the campaign | A browser tool is available in this session | If there is none: "To look at your website and test the guide, I need a browser I can use, such as Claude in Chrome. Or tell me which pages and buttons the guide should point at and I will work from that." Without one, design and build from what the user describes, and say plainly that the guide was not tested on the site |
 | Their website's address | Looking at the site, testing | `requirements.md` names it | Ask for it, and record it in `requirements.md` with who gave it |
 
 This edition does not record walkthroughs: requirements come from the interview, the user's documents and a look
-at the app. To see the test widget on the real site, the user adds the Worknet Assistant Chrome extension to
-their Chrome (`show-widget`).
+at the app. To see the test widget on the real site, the user turns it on in their own browser with the Worknet
+Assistant extension (`show-widget`).
 
 ## 3. Go on
 
